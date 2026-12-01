@@ -61,7 +61,7 @@
     .christmas-dialog .dialog-card{width:min(450px,100%);border:5px solid #84613f;background:#fff5dd;border-radius:18px;box-shadow:0 16px 45px #15233266;padding:22px;text-align:center}
     .christmas-dialog h2{margin:0 0 9px}
     .christmas-dialog p{line-height:1.5}
-    .christmas-dialog button{padding:9px 17px;background:#4c7656;border:2px solid #264b30;border-radius:9px;color:white;font-weight:900;cursor:pointer}
+    .christmas-dialog #closeChristmasDialog,.christmas-dialog #tryWinterCrate,.christmas-dialog #calendarCloseBtn{padding:9px 17px;background:#4c7656;border:2px solid #264b30;border-radius:9px;color:white;font-weight:900;cursor:pointer}
 
     /* Julmarknadens separat granskbara butik, baserad på startkartans dekorationslådor. */
     .christmas-dialog .dialog-card.market-card{width:min(790px,100%);max-height:min(88dvh,800px);overflow:auto;text-align:left;padding:0;background:#fff9e8}
@@ -117,6 +117,7 @@
     .calendar-result{margin:0 18px 14px;padding:12px;border:2px solid #e6c27a;background:#fff2d6;color:#633f2c;border-radius:10px;font-weight:700}
     .calendar-result p{margin:4px 0 0;font-weight:400}
     .calendar-result[hidden]{display:none}
+    .calendar-card > .market-footer{display:none}
     .calendar-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 19px;background:linear-gradient(180deg,#b77a43,#8f5735);color:#fff4e6}
     .calendar-foot p{margin:0;font-size:12px;max-width:470px;text-align:left;line-height:1.4}
     .calendar-foot button{background:#356e4b;border-color:#1b5033}
@@ -291,6 +292,7 @@
         const stall=el.dataset.christmas==="stall",showCalendar=el.dataset.christmas==="calendar";
         market.hidden=!stall;calendar.hidden=!showCalendar;simple.hidden=stall||showCalendar;
         card.classList.toggle("market-card",stall);card.classList.toggle("calendar-card",showCalendar);
+        d.setAttribute("aria-labelledby",showCalendar?"calendarTitle":stall?"christmasDialogTitle":"simpleChristmasTitle");
         if(stall){demo.hidden=true;document.getElementById("christmasDialogTitle").textContent="🎄 Julmarknadens vinterstånd";}
         else if(showCalendar){paintCalendar();}
         else{title.textContent=entries[el.dataset.christmas].title;message.textContent=entries[el.dataset.christmas].message;}
