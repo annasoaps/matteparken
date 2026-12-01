@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Matteparken • Öster Steg 1 • Habitatgranskning</title>
+  <title>Matteparken • Öster steg 1</title>
   <style>
     :root{color-scheme:light;--ink:#293b2b;--cream:#fff7dd;--wood:#765038}
     *{box-sizing:border-box}
@@ -131,22 +131,34 @@
     .note{color:#65725d;font-size:.88rem;line-height:1.5}
     .error{background:#ffe4df;color:#842c20;padding:20px;border-radius:10px}
     @media(max-width:720px){.private-pill{display:none}.stage{border-width:2px;border-radius:8px}.habitat-label.habitat-open{border-width:1px;padding:2px 3px}.habitat-label.habitat-locked{border-width:2px;border-radius:7px;box-shadow:0 2px 0 rgba(55,70,50,.24);min-width:80px;padding:2px 3px}.habitat-label .name{font-size:clamp(8px,1.65vw,12px)}.habitat-label .state{font-size:clamp(7px,1.25vw,10px)}main{padding-left:5px;padding-right:5px}.controls{padding:0 8px}}
-  </style>
+  html,body{height:100%;margin:0}body{padding:0;overflow:hidden;background:#b9c9ac;color:#26352d;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+.game{width:100vw;height:100dvh;max-width:none;min-height:0;margin:0;padding:0;display:grid;grid-template-rows:64px minmax(0,1fr) 58px;position:relative;overflow:hidden;background:#f7f1df}
+.topbar{background:#f3e8c7;border-bottom:4px solid #6f805f;display:flex;align-items:center;gap:18px;padding:0 22px;font-weight:800}
+.brand{font-size:clamp(20px,2.6vw,31px);margin-right:auto;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.pill{background:#fff9e9;border:3px solid #8b9b72;box-shadow:0 3px 0 #667553;border-radius:12px;padding:8px 13px;white-space:nowrap}
+.stage{width:100%;height:100%;min-height:0;aspect-ratio:auto;margin:0;border:0;border-radius:0;box-shadow:none}
+.background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.map-back-arrow{left:9px;z-index:25;width:56px;height:68px;font-size:38px;line-height:1;font-weight:400;background:rgba(255,249,226,.94)}
+.habitat-label.habitat-open .name{font-size:13px;font-weight:900}
+.habitat-label.habitat-locked{min-width:210px;padding:12px 15px;gap:3px}
+.habitat-label.habitat-locked .name{font-size:18px}
+.habitat-label.habitat-locked .state{font-size:12px;font-weight:900}
+.habitat-lock-icon{font-size:28px;line-height:1.15;margin-bottom:3px}
+.messagebar{background:#fff7e8;border-top:4px solid #6f805f;display:flex;align-items:center;padding:0 20px;gap:14px;font-size:clamp(14px,1.7vw,20px);font-weight:700}
+.messagebar .hint{margin-left:auto;font-size:12px;font-weight:700;opacity:.65;text-align:right}
+#osterAccountStatus{position:absolute;z-index:28;top:68px;right:10px;max-width:min(390px,calc(100% - 20px));border:1px solid #9bad9c;border-radius:10px;padding:8px 12px;box-shadow:0 4px 15px #293b3040;background:#f4f5e9;color:#30442f;font-size:13px}
+@media(max-width:880px){.topbar{gap:8px;padding:0 10px}.pill{font-size:13px;padding:7px 8px}}
+@media(max-width:760px){.game{grid-template-rows:58px minmax(0,1fr) 68px}.brand span:last-child{display:none}.topbar{gap:7px}#osterAccountStatus{top:62px}}
+@media(max-width:680px){.badge-pill{display:none}.habitat-label.habitat-locked{min-width:100px;padding:6px;border-width:2px;border-radius:9px}.habitat-label.habitat-locked .name{font-size:12px}.habitat-label.habitat-locked .state{font-size:10px}.habitat-lock-icon{font-size:19px}.messagebar{padding:0 10px}.messagebar .hint{display:none}}
+@media(max-width:600px){.map-back-arrow{left:4px;width:43px;height:54px;font-size:30px}}
+</style>
 </head>
 <body>
-  <header>
-    <div><h1>🌿 Matteparken: Öster Steg 1</h1><p>Granskning av habitatgränser, namnskyltar och låsikoner</p></div>
-    <span class="private-pill">🛠️ Utvecklingsvy • karta under arbete</span>
-  </header>
-  <main>
-    <p id="osterAccountStatus" role="status" aria-live="polite" style="margin:0 0 12px;padding:10px 13px;background:#fff9e9;border:1px solid #c9cbb5;border-radius:9px;font-size:.92rem">☁️ Kontrollerar elevkontot …</p>
-    <div class="controls">
-      <label><input type="checkbox" id="winter" checked> Vinterbakgrund</label>
-      <label><input type="checkbox" id="borders" checked> Visa streckad gräns vid hovring</label>
-      <label><input type="checkbox" id="labels" checked> Visa namnskyltar och lås</label>
-    </div>
+  <main class="game" aria-label="Matteparken Öster steg 1">
+    <header class="topbar"><div class="brand"><span>🌿</span><span>Matteparken</span></div><div class="pill">🌰 <span id="eastCones">…</span> kottar</div><div class="pill badge-pill">🏅 <span id="eastBadges">…</span> Parkmärken</div><div class="pill">📅 <span id="eastDate">—</span> · 🌱 Parkdag <span id="eastDay">…</span></div></header>
+    <div id="osterAccountStatus" role="status" aria-live="polite">☁️ Ansluter …</div>
     <div id="stage" class="stage winter" aria-label="Öster Steg 1 i vinterskrud med fyra habitat">
-      <a class="map-back-arrow" href="./" aria-label="Tillbaka till startkartan" title="Tillbaka till startkartan">→</a>
+      <a class="map-back-arrow" href="./" aria-label="Tillbaka till startkartan" title="Tillbaka till startkartan">←</a>
       <img class="background" id="mapBackground" src="assets/oster-steg-1-winter.webp" alt="Öster Steg 1 på vintern, med frusen sjö, julmarknadsstånd, julgran och adventskalender" onerror="this.onerror=null;this.src='assets/oster-steg-1.webp'">
       <svg class="regions" id="regions" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="Habitatgränser"></svg>
       <div class="labels" id="mapLabels"></div>
@@ -165,13 +177,7 @@
         </button>
       </div>
     </div>
-    <div class="panel" aria-live="polite">
-      <h2 id="detailTitle">Välj ett habitat på kartan</h2>
-      <p id="detailDescription">Alla fyra områdena täcker tillsammans hela kartan och delar gränser utan mellanrum.</p>
-      <small id="detailStatus">Adventskalendern är öppen för inloggade elever. Habitat och julståndets köp är fortfarande under utveckling.</small>
-      <div class="legend" id="legend"></div>
-    </div>
-    <p class="note">Den godkända vinterbakgrunden finns i <code>assets/oster-steg-1-winter.webp</code>. Den ursprungliga kartan <code>assets/oster-steg-1.webp</code> är bevarad. Marknadsståndet, granen och adventskalendern har osynliga klickytor, men kan inte flyttas. Gränserna läses från <code>maps/oster-steg-1.json</code>. Kartpilarna är aktiverade. Förråd och riktiga köp fungerar ännu bara på startkartan.</p>
+    <footer class="messagebar"><span id="detailTitle">💬 Välkommen till Öster steg 1!</span><span class="hint" id="detailDescription">Besök julmarknaden eller öppna adventskalendern.</span><span id="detailStatus" hidden></span></footer>
     <div id="christmasDialog" class="christmas-dialog" role="dialog" aria-modal="true" aria-labelledby="christmasDialogTitle" aria-hidden="true">
       <div class="dialog-card" id="christmasDialogCard">
         <div id="marketView" hidden>
@@ -261,6 +267,7 @@
               const response=await window.osterAdventClient.rpc("student_advent_2026",{p_day:day});
               if(response.error||!response.data?.ok)throw new Error(response.error?.message||response.data?.reason||"Luckan är låst.");
               calendarData=response.data;
+              void window.osterRefreshHeader?.();
               const opened=calendarData.claims.find(x=>x.day===day);
               if(opened)showDoorResult(opened);
               foot.textContent="Öppnade luckor sparas på ditt elevkonto. Missade luckor kan öppnas i efterhand.";
@@ -339,7 +346,7 @@
       window.addEventListener("keydown",e=>{if(e.key==="Escape"&&d.classList.contains("open"))shut()});
     })();
     (async function(){
-      const stage=document.getElementById("stage"),svg=document.getElementById("regions"),labels=document.getElementById("mapLabels"),legend=document.getElementById("legend");
+      const stage=document.getElementById("stage"),svg=document.getElementById("regions"),labels=document.getElementById("mapLabels");
       const title=document.getElementById("detailTitle"),description=document.getElementById("detailDescription"),status=document.getElementById("detailStatus");
       try {
         const response=await fetch("maps/oster-steg-1.json",{cache:"no-store"});
@@ -358,8 +365,8 @@
         const make=(tag,classes)=>{const el=document.createElement(tag);if(classes)el.className=classes;return el};
         const rgba=(hex,alpha)=>{const n=parseInt(hex.slice(1),16);return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+alpha+")"};
         function choose(h,poly){
-          title.textContent=h.icon+" "+h.name;
-          description.textContent=h.description;
+          title.textContent=h.initiallyUnlocked?h.icon+" "+h.name:"🔒 "+h.name+" är låst";
+          description.textContent=h.initiallyUnlocked?"Besök julmarknaden eller öppna adventskalendern.":"Fler områden öppnas senare."
           status.textContent=h.initiallyUnlocked?"✅ Öppen från början.":"🔒 Låst från början. Låses upp med parkmärken i den framtida spelversionen. Inga köp görs i granskningsläget.";
         }
         data.habitats.forEach(h=>{
@@ -374,26 +381,20 @@
           label.style.left=(100*h.position.x/W)+"%";label.style.top=(100*h.position.y/H)+"%";
           const name=make("span","name");name.textContent=h.icon+" "+h.name;
           const state=make("span","state "+(h.initiallyUnlocked?"open":"locked"));state.textContent=h.initiallyUnlocked?"✓ Öppen":"🔒 Låst";
-          label.append(name,state);
+          if(!h.initiallyUnlocked){const lock=make("span","habitat-lock-icon");lock.textContent="🔒";label.appendChild(lock);} state.textContent=h.initiallyUnlocked?"✓ Öppen":"Låst";label.append(name,state);
           label.addEventListener("click",()=>choose(h,p));
           label.addEventListener("pointerenter",()=>p.classList.add("hovered"));
           label.addEventListener("pointerleave",()=>p.classList.remove("hovered"));
           label.addEventListener("focus",()=>p.classList.add("hovered"));
           label.addEventListener("blur",()=>p.classList.remove("hovered"));
           labels.appendChild(label);
-          const item=make("button");item.type="button";const swatch=make("span","swatch");
-          swatch.style.background=h.color;item.append(swatch,document.createTextNode(h.name+" · "+(h.initiallyUnlocked?"Öppen":"Låst")));
-          item.addEventListener("click",()=>choose(h,p));legend.appendChild(item);
+
         });
-        document.getElementById("winter").addEventListener("change",e=>{
-          const winter=e.target.checked;
-          stage.classList.toggle("winter",winter);
-          const image=document.getElementById("mapBackground");
-          image.src=winter?(data.winterBackground || "assets/oster-steg-1-winter.webp"):(data.summerBackground || "assets/oster-steg-1.webp");
-          image.alt=winter?"Öster Steg 1 med frusen sjö och julmarknad":"Öster Steg 1 utan snö";
-        });
-        document.getElementById("borders").addEventListener("change",e=>stage.classList.toggle("no-borders",!e.target.checked));
-        document.getElementById("labels").addEventListener("change",e=>stage.classList.toggle("no-labels",!e.target.checked));
+        const month=Number(new Intl.DateTimeFormat("en",{month:"numeric",timeZone:"Europe/Stockholm"}).format(new Date()));
+        const winter=month>=11||month<=3;
+        stage.classList.toggle("winter",winter);
+        const image=document.getElementById("mapBackground");
+        image.src=winter?(data.winterBackground||"assets/oster-steg-1-winter.webp"):(data.summerBackground||"assets/oster-steg-1.webp");
       } catch(err){
         title.textContent="Det gick inte att läsa kartan";
         description.textContent=err.message;
@@ -405,6 +406,7 @@
   <script>
     // Öster steg 1 läser samma befintliga elevsession som startkartan.
     // Endast identifiering: här görs inga databasändringar eller belöningsköp.
+    document.getElementById("eastDate").textContent=new Intl.DateTimeFormat("sv-SE",{day:"numeric",month:"long",timeZone:"Europe/Stockholm"}).format(new Date());
     window.osterAdventReady=(async function connectOsterStudent(){
       const status=document.getElementById("osterAccountStatus");
       const setStatus=(message)=>{if(status)status.textContent=message;};
@@ -421,7 +423,7 @@
         const {data:sessionResult,error:sessionError}=await client.auth.getSession();
         if(sessionError)throw sessionError;
         if(!sessionResult?.session){
-          setStatus("🌿 Förhandsvisning. Logga in med din elevkod på startkartan för att koppla ditt konto.");
+          setStatus("🌿 Logga in på startkartan för att öppna kalendern.");
           return;
         }
         const {data:authResult,error:authError}=await client.auth.getUser();
@@ -444,7 +446,20 @@
           }
         }catch{/* Namn är bara en lokal visningsinställning. */}
         window.osterAdventClient=client;
-        setStatus("☁️ "+(name?"Hej "+name+"! ":"")+"Öster steg 1 är kopplad till ditt elevkonto. Adventskalendern sparar dina luckor.");
+        setStatus("☁️ ✓ Elevkonto anslutet");
+        const refreshHeader=async()=>{
+          const set=(id,value)=>{document.getElementById(id).textContent=String(value);};
+          try{const r=await client.rpc("student_get_cones");if(!r.error&&r.data?.ok)set("eastCones",r.data.balance);}catch{}
+          try{
+            const owner=JSON.parse(localStorage.getItem("matteparken-park-sync-owner-v1")||"null");
+            let badges,day;
+            if(owner?.studentId===student.id){badges=JSON.parse(localStorage.getItem("mzLakeTest0376_mattezooHabitats_v1")||"{}").badges;day=localStorage.getItem("mzLakeTest0376_mattezooParkDay_v1");}
+            else{const r=await client.from("student_park_snapshots").select("snapshot").eq("student_id",student.id).order("saved_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle();if(!r.error&&r.data){const v=r.data.snapshot?.values;badges=JSON.parse(v?.habitats?.value||"{}").badges;day=v?.parkDay?.value;}}
+            if(badges)set("eastBadges",Object.values(badges).filter(Boolean).length);
+            if(day)set("eastDay",day);
+          }catch{}
+        };
+        window.osterRefreshHeader=refreshHeader;void refreshHeader();
       }catch(error){
         console.warn("Öster: elevkoppling kunde inte läsas",error);
         setStatus("⚠️ Kunde inte verifiera elevkontot. Du kan granska kartan, men inga ändringar sparas.");
