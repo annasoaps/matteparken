@@ -112,15 +112,15 @@ window.MATTEZOO_TEACHER_PLAN = {
   /* Vinter på startkartans ORIGINALBILD, utan vita diset från föregående version.
    Pixelvis snö på gröna ytor: blått vatten och bruna stigar behåller sin färg,
    och elevernas föremål ligger ovanför effekten. */
-  .park.winter-season{background:#c9dce6}
+  .park.winter-season{background:#d7e5ef}
   .park.winter-season .park-background{
     filter:url("#winter-selective-snow");
   }
   .park.winter-season .path-v,.park.winter-season .path-h{
-    background:#d4c3a9;
-    box-shadow:inset 0 0 0 4px rgba(245,252,255,.52);
+    background:#cabaa8;
+    box-shadow:inset 0 0 0 5px rgba(247,252,255,.83),0 0 0 2px rgba(179,205,221,.4);
   }
-  .park.winter-season .center-circle{background:#c9c4b8;border-color:#aaa99b}
+  .park.winter-season .center-circle{background:#d6d3ca;border-color:#b1bbc4;box-shadow:0 0 0 5px rgba(242,250,255,.65)}
   .park.winter-season .lake{
     background:
       repeating-linear-gradient(165deg,transparent 0 30px,rgba(244,253,255,.42) 31px 32px,transparent 34px 61px),
@@ -144,6 +144,17 @@ window.MATTEZOO_TEACHER_PLAN = {
     z-index:3;pointer-events:none;user-select:none;overflow:visible;
   }
   .park.winter-season .winter-snow-drifts{display:block}
+  /* Vinterblå palett från Öster Steg 1: kallt, fast snötäcke i stället för vit dimma.
+     Sjöns yta är blå is med tunna ljusa sprickor, inte transparent vatten. */
+  .park.winter-season .lake:before{
+    content:"";position:absolute;inset:7% 7%;border-radius:48% 52% 42% 58%;
+    pointer-events:none;opacity:.65;
+    background:
+      linear-gradient(132deg,transparent 0 34%,rgba(253,255,255,.82) 34.2%,transparent 34.7%),
+      linear-gradient(19deg,transparent 0 55%,rgba(228,248,255,.68) 55.2%,transparent 55.8%),
+      linear-gradient(157deg,transparent 0 66%,rgba(253,255,255,.76) 66.3%,transparent 66.9%);
+    z-index:1;
+  }
   /* Extra isdjup med korsande tunna issprickor, utan att skymma byggytor. */
   .park.winter-season .lake{
     background-color:#97c8e8;
@@ -152,7 +163,8 @@ window.MATTEZOO_TEACHER_PLAN = {
       linear-gradient(153deg,transparent 42%,rgba(244,252,255,.70) 42.4%,transparent 42.9%),
       linear-gradient(7deg,transparent 62%,rgba(255,255,255,.55) 62.3%,transparent 62.8%),
       radial-gradient(ellipse at 38% 30%,#e0f6ff,#9acde8 66%,#6ca8d1);
-    border-color:#c6e7f6;
+    border-color:#d6eafa;
+    box-shadow:inset 0 0 0 10px rgba(249,254,255,.26),inset 0 12px 25px rgba(51,112,165,.16);
   }
 
     .park:before{
@@ -2631,9 +2643,9 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
                 0 0 0 0 0
                 -1 2 -1 0 0" result="grassMaskRaw"/>
       <feComponentTransfer in="grassMaskRaw" result="grassMask">
-        <feFuncA type="table" tableValues="0 0.05 0.78 0.95 1"/>
+        <feFuncA type="table" tableValues="0 0.22 0.91 1 1"/>
       </feComponentTransfer>
-      <feFlood flood-color="#e4f0f8" flood-opacity=".97" result="snowTone"/>
+      <feFlood flood-color="#eaf1ff" flood-opacity="1" result="snowTone"/>
       <feComposite in="snowTone" in2="grassMask" operator="in" result="snowGreenOnly"/>
       <feMerge>
         <feMergeNode in="SourceGraphic"/>
