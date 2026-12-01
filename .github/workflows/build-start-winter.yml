@@ -49,14 +49,17 @@ jobs:
               park.classList.add("winter-image-ready");
             }
           }'''
-          if old not in s: raise SystemExit("Season script changed; refusing to overwrite")
-          s=s.replace(old,new,1)
-          css='''.park.winter-image-ready .park-background{filter:none}
-          .park.winter-image-ready .winter-snow-drifts{display:none}
-          .park.winter-image-ready .lake,.park.winter-image-ready .path-v,.park.winter-image-ready .path-h,.park.winter-image-ready .center-circle{opacity:0}
-          '''
-          if '</style>' not in s: raise SystemExit("Missing stylesheet")
-          s=s.replace('</style>',css+'</style>',1)
+          if old in s:
+            s=s.replace(old,new,1)
+            css='''.park.winter-image-ready .park-background{filter:none}
+            .park.winter-image-ready .winter-snow-drifts{display:none}
+            .park.winter-image-ready .lake,.park.winter-image-ready .path-v,.park.winter-image-ready .path-h,.park.winter-image-ready .center-circle{opacity:0}
+            '''
+            if '</style>' not in s: raise SystemExit("Missing stylesheet")
+            s=s.replace('</style>',css+'</style>',1)
+          elif 'assets/startkarta-winter.webp' not in s:
+            raise SystemExit("Season script changed unexpectedly; refusing to overwrite")
+          # Existing winter selector is already active. Regenerate only the image.
           p.write_text(s,encoding="utf-8")
           PY
       - name: Save finished winter image and site change
