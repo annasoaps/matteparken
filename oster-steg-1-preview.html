@@ -93,6 +93,34 @@
     .market-footer{display:flex;justify-content:flex-end;border-top:1px solid #d9cfb2;padding:12px 20px}
     .market-footer button{background:#795b43;border-color:#5a4131}
     @media(max-width:620px){.market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.market-offer{grid-template-columns:70px 1fr;gap:10px;padding:10px}.market-crate{width:68px;height:68px;font-size:44px}.market-offer h3{font-size:19px}.market-main{padding:12px}.market-demo .market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+    /* Matteparkens adventskalender: en bildlik träkalender där dörrarna är separata klickytor. */
+    [hidden]{display:none!important}
+    .christmas-dialog .dialog-card.calendar-card{width:min(870px,100%);max-height:min(93dvh,970px);overflow:auto;padding:0;text-align:center;background:#714029;border:5px solid #6b3b25}
+    .calendar-header{background:linear-gradient(180deg,#7c342d,#9d5030 60%,#6a3628);color:#fff3d4;padding:16px 15px 14px;border:6px solid #8e5732;box-shadow:inset 0 0 0 3px #d29d57;position:relative}
+    .calendar-header:before,.calendar-header:after{content:"❄️ 🌲 ✨ 🌲 ❄️";display:block;color:#f9d576;font-size:19px;letter-spacing:7px;line-height:1.3}
+    .calendar-header h2{color:#ffe7a0;text-shadow:0 3px #663523;font-size:clamp(23px,3.8vw,40px);margin:5px 0 1px}
+    .calendar-header p{margin:0;color:#ffefcf;font-size:clamp(12px,1.4vw,16px)}
+    .calendar-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.2vw,13px);padding:clamp(12px,2.1vw,25px);background:repeating-linear-gradient(90deg,#83492b 0 16px,#7b4329 16px 19px,#925233 19px 34px);border-left:7px solid #9a6038;border-right:7px solid #9a6038}
+    .calendar-door{aspect-ratio:0.89;min-width:0;position:relative;overflow:visible;border:3px solid #63301d;border-bottom-width:6px;border-radius:8px;background:linear-gradient(118deg,#c44d3a,#9b2f24 68%,#762b20);box-shadow:inset 0 0 0 3px #d56e4c,0 4px 0 #4e291e;cursor:pointer;color:#fff4d8;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;perspective:500px;transition:filter .2s}
+    .calendar-door:not(:disabled):hover{filter:brightness(1.13)}
+    .calendar-door:focus-visible{outline:3px solid #ffe382;outline-offset:3px}
+    .calendar-door:disabled{cursor:not-allowed;opacity:.76}
+    .calendar-door:before{content:"";position:absolute;top:-7px;left:-3px;right:-3px;height:13px;border-radius:70% 70% 30% 30%;background:#eef6ff;box-shadow:0 2px 0 #c9d8e6;z-index:3;pointer-events:none}
+    .calendar-door .door-inside{position:absolute;inset:2px;display:grid;place-items:center;background:radial-gradient(circle,#ffe1a1,#b96735);color:#67351f;border:2px inset #85472c;font-size:clamp(16px,2.7vw,35px)}
+    .calendar-door .door-front{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(125deg,#d2593b,#aa392b 75%,#7d2c22);border-radius:5px;transform-origin:left center;transform:rotateY(0deg);transition:transform .65s cubic-bezier(.15,.55,.3,1);backface-visibility:hidden;z-index:2;box-shadow:inset 0 0 0 3px #e37b54}
+    .calendar-door .door-front .door-number{font-weight:900;font-size:clamp(17px,3vw,35px);line-height:1;text-shadow:0 2px 1px #5f261e}
+    .calendar-door .door-front .door-holly{position:absolute;bottom:7px;font-size:clamp(8px,1.4vw,17px)}
+    .calendar-door .door-knob{position:absolute;right:5px;top:51%;width:clamp(6px,1vw,12px);height:clamp(6px,1vw,12px);border-radius:50%;background:#ffd05c;border:2px solid #bc8328;box-shadow:0 1px #5a351d}
+    .calendar-door.opened .door-front{transform:rotateY(-110deg)}
+    .calendar-door.opened{box-shadow:inset 0 0 14px 4px #ffe2a6,0 4px 0 #4e291e}
+    .calendar-result{margin:0 18px 14px;padding:12px;border:2px solid #e6c27a;background:#fff2d6;color:#633f2c;border-radius:10px;font-weight:700}
+    .calendar-result p{margin:4px 0 0;font-weight:400}
+    .calendar-result[hidden]{display:none}
+    .calendar-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 19px;background:linear-gradient(180deg,#b77a43,#8f5735);color:#fff4e6}
+    .calendar-foot p{margin:0;font-size:12px;max-width:470px;text-align:left;line-height:1.4}
+    .calendar-foot button{background:#356e4b;border-color:#1b5033}
+    @media(max-width:620px){.calendar-grid{gap:4px;padding:9px;border-width:3px}.calendar-door{border-width:2px;border-bottom-width:3px;border-radius:5px}.calendar-door .door-front{box-shadow:inset 0 0 0 2px #e37b54}.calendar-door .door-front .door-holly{bottom:2px}.calendar-door .door-knob{right:1px;border-width:1px}.calendar-header:before,.calendar-header:after{font-size:10px;letter-spacing:2px}}
     .note{color:#65725d;font-size:.88rem;line-height:1.5}
     .error{background:#ffe4df;color:#842c20;padding:20px;border-radius:10px}
     @media(max-width:720px){.private-pill{display:none}.stage{border-width:2px;border-radius:8px}.habitat-label.habitat-open{border-width:1px;padding:2px 3px}.habitat-label.habitat-locked{border-width:2px;border-radius:7px;box-shadow:0 2px 0 rgba(55,70,50,.24);min-width:80px;padding:2px 3px}.habitat-label .name{font-size:clamp(8px,1.65vw,12px)}.habitat-label .state{font-size:clamp(7px,1.25vw,10px)}main{padding-left:5px;padding-right:5px}.controls{padding:0 8px}}
@@ -163,6 +191,21 @@
             <p class="market-hint">Det här är ett utkast. Lådorna kostar inga kottar i förhandsvisningen, ger inga föremål och ändrar inte elevens park. Vinterdekorationer sparas även när våren kommer.</p>
           </div>
         </div>
+        <div id="calendarView" hidden>
+          <div class="calendar-header">
+            <h2 id="calendarTitle">Matteparkens adventskalender</h2>
+            <p>En liten överraskning bakom varje lucka! 🎁</p>
+          </div>
+          <div class="calendar-grid" id="calendarGrid" aria-label="Adventskalender med 24 luckor"></div>
+          <div class="calendar-result" id="calendarResult" role="status" aria-live="polite" hidden>
+            <div id="calendarResultTitle">Luckan öppnades!</div>
+            <p id="calendarResultMessage"></p>
+          </div>
+          <div class="calendar-foot">
+            <p id="calendarFootNote">Förhandsvisning: lucka 1 kan provöppnas. Inga riktiga belöningar delas ut.</p>
+            <button type="button" id="calendarCloseBtn">Stäng kalendern</button>
+          </div>
+        </div>
         <div id="simpleChristmasView">
           <h2 id="simpleChristmasTitle">Julmarknaden</h2>
           <p id="christmasDialogMessage"></p>
@@ -175,6 +218,43 @@
     (function(){
       const d=document.getElementById("christmasDialog");
       const market=document.getElementById("marketView"),simple=document.getElementById("simpleChristmasView"),card=document.getElementById("christmasDialogCard");
+      const calendar=document.getElementById("calendarView"),grid=document.getElementById("calendarGrid"),result=document.getElementById("calendarResult");
+      const previewKey="matteparken_oster_advent_preview_2026_door_1";
+      // Förhandsvisningens lagring är enbart lokal. Elevkonton och riktiga priser/belöningar påverkas inte.
+      function door1Opened(){try{return localStorage.getItem(previewKey)==="opened"}catch{return false}}
+      function storeDoor1(){try{localStorage.setItem(previewKey,"opened")}catch{/* fungerar även utan lokal lagring */}}
+      function showDoorResult(){
+        result.hidden=false;
+        document.getElementById("calendarResultTitle").textContent="🎁 Lucka 1 är öppen!";
+        document.getElementById("calendarResultMessage").textContent="Dagens förhandsöverraskning: en snölykta! När elevbelöningarna kopplas in ska den läggas i förrådet. Inget föremål delas ut här ännu.";
+      }
+      function paintCalendar(){
+        grid.replaceChildren();
+        const now=new Date(),december=now.getMonth()===11;
+        for(let day=1;day<=24;day++){
+          const door=document.createElement("button");door.type="button";door.className="calendar-door";
+          const inside=document.createElement("span");inside.className="door-inside";inside.textContent=day===1?"🕯️":"🎁";
+          const front=document.createElement("span");front.className="door-front";
+          const number=document.createElement("span");number.className="door-number";number.textContent=String(day);
+          const holly=document.createElement("span");holly.className="door-holly";holly.textContent="🌿";
+          const knob=document.createElement("span");knob.className="door-knob";
+          front.append(number,holly,knob);door.append(inside,front);
+          const open=day===1 && door1Opened();
+          if(open){door.classList.add("opened");}
+          // Lucka 1 är den färdiga mallen. Kommande luckor visas men delas inte ut i testläget.
+          const available=day===1 && (open || (december && now.getDate()>=1));
+          door.disabled=!available;
+          door.setAttribute("aria-label",day===1?(open?"Lucka 1, redan öppnad":"Öppna lucka 1"):"Lucka "+day+", ännu inte färdig för öppning");
+          door.title=day===1?(open?"Lucka 1 är öppnad":"Öppna lucka 1"):"Kommande lucka";
+          if(day===1)door.addEventListener("click",()=>{
+            if(!door1Opened()){storeDoor1();door.classList.add("opened");door.setAttribute("aria-label","Lucka 1, redan öppnad");}
+            showDoorResult();
+          });
+          grid.appendChild(door);
+        }
+        result.hidden=true;
+      }
+
       const message=document.getElementById("christmasDialogMessage"),title=document.getElementById("simpleChristmasTitle"),close=document.getElementById("closeChristmasDialog");
       const catalog=document.getElementById("marketCatalogue"),tryBtn=document.getElementById("tryWinterCrate");
       const demo=document.getElementById("marketDemo"),demoItems=document.getElementById("marketDemoItems");
@@ -208,9 +288,11 @@
       };
       document.querySelectorAll("[data-christmas]").forEach(el=>el.addEventListener("click",()=>{
         origin=el;
-        const stall=el.dataset.christmas==="stall";
-        market.hidden=!stall;simple.hidden=stall;card.classList.toggle("market-card",stall);
+        const stall=el.dataset.christmas==="stall",showCalendar=el.dataset.christmas==="calendar";
+        market.hidden=!stall;calendar.hidden=!showCalendar;simple.hidden=stall||showCalendar;
+        card.classList.toggle("market-card",stall);card.classList.toggle("calendar-card",showCalendar);
         if(stall){demo.hidden=true;document.getElementById("christmasDialogTitle").textContent="🎄 Julmarknadens vinterstånd";}
+        else if(showCalendar){paintCalendar();}
         else{title.textContent=entries[el.dataset.christmas].title;message.textContent=entries[el.dataset.christmas].message;}
         d.classList.add("open");d.setAttribute("aria-hidden","false");
         close.focus();
@@ -222,6 +304,7 @@
       });
       function shut(){d.classList.remove("open");d.setAttribute("aria-hidden","true");origin?.focus();}
       close.addEventListener("click",shut);
+      document.getElementById("calendarCloseBtn").addEventListener("click",shut);
       d.addEventListener("click",e=>{if(e.target===d)shut()});
       window.addEventListener("keydown",e=>{if(e.key==="Escape"&&d.classList.contains("open"))shut()});
     })();
