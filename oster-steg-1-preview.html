@@ -20,6 +20,12 @@
     /* Startkartans maxbredd är 1180px. Begränsa också efter tillgänglig skärmhöjd. */
     .stage{position:relative;width:min(1180px,100%,calc((100dvh - 185px) * 1.77683));aspect-ratio:1672/941;margin-inline:auto;overflow:hidden;background:#56724e;border:5px solid #70543b;border-radius:14px;box-shadow:0 10px 23px #45574636}
     .background{width:100%;height:100%;display:block;object-fit:fill;user-select:none}
+    /* Tillbaka till startkartan, placerad mitt på vänstra kortsidan. */
+    .map-back-arrow{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:15;width:54px;height:66px;display:grid;place-items:center;background:rgba(255,249,226,.95);border:3px solid #536a56;border-radius:8px 20px 20px 8px;color:#354d3c;box-shadow:0 5px 0 rgba(39,58,43,.25);font-size:37px;font-weight:bold;text-decoration:none}
+    .map-back-arrow:hover{background:#fffaf0}
+    .map-back-arrow:focus-visible{outline:3px solid #f8cb57;outline-offset:3px}
+    @media(max-width:600px){.map-back-arrow{left:4px;width:42px;height:52px;font-size:29px}}
+
     /* Den godkända vinterkartan är en egen bild, inte ett filter ovanpå sommarkartan. */
     .background{image-rendering:auto}
     .regions{position:absolute;inset:0;width:100%;height:100%;z-index:2}
@@ -130,7 +136,7 @@
 <body>
   <header>
     <div><h1>🌿 Matteparken: Öster Steg 1</h1><p>Granskning av habitatgränser, namnskyltar och låsikoner</p></div>
-    <span class="private-pill">🛠️ Utvecklingsvy • ingen elevnavigering</span>
+    <span class="private-pill">🛠️ Utvecklingsvy • karta under arbete</span>
   </header>
   <main>
     <div class="controls">
@@ -139,6 +145,7 @@
       <label><input type="checkbox" id="labels" checked> Visa namnskyltar och lås</label>
     </div>
     <div id="stage" class="stage winter" aria-label="Öster Steg 1 i vinterskrud med fyra habitat">
+      <a class="map-back-arrow" href="./" aria-label="Tillbaka till startkartan" title="Tillbaka till startkartan">→</a>
       <img class="background" id="mapBackground" src="assets/oster-steg-1-winter.webp" alt="Öster Steg 1 på vintern, med frusen sjö, julmarknadsstånd, julgran och adventskalender" onerror="this.onerror=null;this.src='assets/oster-steg-1.webp'">
       <svg class="regions" id="regions" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="Habitatgränser"></svg>
       <div class="labels" id="mapLabels"></div>
@@ -163,7 +170,7 @@
       <small id="detailStatus">Det här är en granskningsvy. Parkmärken kan inte spenderas här och eleverna kommer inte hit från startkartan.</small>
       <div class="legend" id="legend"></div>
     </div>
-    <p class="note">Den godkända vinterbakgrunden finns i <code>assets/oster-steg-1-winter.webp</code>. Den ursprungliga kartan <code>assets/oster-steg-1.webp</code> är bevarad. Marknadsståndet, granen och adventskalendern har osynliga klickytor, men kan inte flyttas. Gränserna läses från <code>maps/oster-steg-1.json</code>. Ingen elevnavigering eller faktiska köp har aktiverats.</p>
+    <p class="note">Den godkända vinterbakgrunden finns i <code>assets/oster-steg-1-winter.webp</code>. Den ursprungliga kartan <code>assets/oster-steg-1.webp</code> är bevarad. Marknadsståndet, granen och adventskalendern har osynliga klickytor, men kan inte flyttas. Gränserna läses från <code>maps/oster-steg-1.json</code>. Kartpilarna är aktiverade. Förråd och riktiga köp fungerar ännu bara på startkartan.</p>
     <div id="christmasDialog" class="christmas-dialog" role="dialog" aria-modal="true" aria-labelledby="christmasDialogTitle" aria-hidden="true">
       <div class="dialog-card" id="christmasDialogCard">
         <div id="marketView" hidden>
