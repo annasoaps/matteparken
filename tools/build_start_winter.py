@@ -56,7 +56,7 @@ draw=ImageDraw.Draw(output,'RGBA')
 for i in range(78):
     x=int(width*(.64+rng.random()*.38))
     y=int(height*(.40+rng.random()*.60))
-    if not water[y,x]:continue
+    if not (0<=x<width and 0<=y<height and water[y,x]):continue
     nodes=[(x,y)]
     for j in range(int(rng.integers(2,6))):
         x1=int(x + (j+1)*rng.integers(8,19))
