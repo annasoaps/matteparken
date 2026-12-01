@@ -139,6 +139,7 @@
     <span class="private-pill">🛠️ Utvecklingsvy • karta under arbete</span>
   </header>
   <main>
+    <p id="osterAccountStatus" role="status" aria-live="polite" style="margin:0 0 12px;padding:10px 13px;background:#fff9e9;border:1px solid #c9cbb5;border-radius:9px;font-size:.92rem">☁️ Kontrollerar elevkontot …</p>
     <div class="controls">
       <label><input type="checkbox" id="winter" checked> Vinterbakgrund</label>
       <label><input type="checkbox" id="borders" checked> Visa streckad gräns vid hovring</label>
@@ -167,7 +168,7 @@
     <div class="panel" aria-live="polite">
       <h2 id="detailTitle">Välj ett habitat på kartan</h2>
       <p id="detailDescription">Alla fyra områdena täcker tillsammans hela kartan och delar gränser utan mellanrum.</p>
-      <small id="detailStatus">Det här är en granskningsvy. Parkmärken kan inte spenderas här och eleverna kommer inte hit från startkartan.</small>
+      <small id="detailStatus">Det här är en förhandsversion. Inga parkmärken, kottar eller elevföremål ändras här.</small>
       <div class="legend" id="legend"></div>
     </div>
     <p class="note">Den godkända vinterbakgrunden finns i <code>assets/oster-steg-1-winter.webp</code>. Den ursprungliga kartan <code>assets/oster-steg-1.webp</code> är bevarad. Marknadsståndet, granen och adventskalendern har osynliga klickytor, men kan inte flyttas. Gränserna läses från <code>maps/oster-steg-1.json</code>. Kartpilarna är aktiverade. Förråd och riktiga köp fungerar ännu bara på startkartan.</p>
@@ -377,6 +378,55 @@
         title.textContent="Det gick inte att läsa kartan";
         description.textContent=err.message;
         status.textContent="Öppna filen via Matteparkens publicerade GitHub Pages-adress. Lokala filer kan blockera inläsningen av JSON.";
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Öster steg 1 läser samma befintliga elevsession som startkartan.
+    // Endast identifiering: här görs inga databasändringar eller belöningsköp.
+    (async function connectOsterStudent(){
+      const status=document.getElementById("osterAccountStatus");
+      const setStatus=(message)=>{if(status)status.textContent=message;};
+      try{
+        if(!window.supabase?.createClient)throw new Error("Supabase kunde inte laddas");
+        const client=window.supabase.createClient(
+          "https://mjgkkwdgowvxuehiudvj.supabase.co",
+          "sb_publishable_rezjH5i8fLkwlIv-BOLWBQ_mtWJtyYg",
+          {auth:{
+            persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,
+            storageKey:"matteparken-student-auth-v1"
+          }}
+        );
+        const {data:sessionResult,error:sessionError}=await client.auth.getSession();
+        if(sessionError)throw sessionError;
+        if(!sessionResult?.session){
+          setStatus("🌿 Förhandsvisning. Logga in med din elevkod på startkartan för att koppla ditt konto.");
+          return;
+        }
+        const {data:authResult,error:authError}=await client.auth.getUser();
+        if(authError || !authResult?.user){
+          setStatus("🌿 Elevsessionen behöver förnyas på startkartan.");
+          return;
+        }
+        const {data:student,error:studentError}=await client
+          .from("students").select("id,code,class_id").maybeSingle();
+        if(studentError)throw studentError;
+        if(!student){
+          setStatus("🌿 Inget elevkonto är kopplat ännu. Öppna startkartan och logga in med din elevkod.");
+          return;
+        }
+        let name="";
+        try{
+          const selection=JSON.parse(localStorage.getItem("matteparkenCloudStudentSelection_v1")||"null");
+          if(selection?.code===student.code && typeof selection.displayName==="string"){
+            name=selection.displayName.trim().slice(0,40);
+          }
+        }catch{/* Namn är bara en lokal visningsinställning. */}
+        setStatus("☁️ "+(name?"Hej "+name+"! ":"")+"Öster steg 1 är kopplad till ditt elevkonto. Kartan är fortfarande en förhandsversion: inga föremål eller belöningar sparas här ännu.");
+      }catch(error){
+        console.warn("Öster: elevkoppling kunde inte läsas",error);
+        setStatus("⚠️ Kunde inte verifiera elevkontot. Du kan granska kartan, men inga ändringar sparas.");
       }
     })();
   </script>
