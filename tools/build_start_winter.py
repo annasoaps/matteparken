@@ -20,13 +20,13 @@ lum = .299*r+.587*g+.114*b
 # Bright, grassy ground becomes textured cool snow. Dense forest keeps its shape,
 # and highlighted branches get a light frosting.
 green = (g > r*1.065) & (g > b*.975) & (g-r > 8)
-ground = green & (lum > 72)
+ground = green & (lum > 62)
 darktrees = green & ~ground
-snow_strength = np.clip((lum-55)/105,0,1)*.92+.08
+snow_strength = np.ones_like(lum,dtype=np.float32)
 snow = np.stack([
-    np.clip(214 + (lum-92)*.27 + grain, 187, 252),
-    np.clip(224 + (lum-92)*.23 + grain, 197, 250),
-    np.clip(236 + (lum-92)*.17 + grain, 212, 255)
+    np.clip(233 + (lum-92)*.13 + grain, 212, 252),
+    np.clip(240 + (lum-92)*.10 + grain, 222, 251),
+    np.clip(249 + (lum-92)*.07 + grain, 234, 255)
 ],axis=-1)
 coverage = (ground.astype(np.float32)*snow_strength*.98)[...,None]
 a = a*(1-coverage)+snow*coverage
@@ -37,13 +37,16 @@ a[shimmer] = a[shimmer]*.56 + np.array([207,229,244])*.44
 
 # The lake in the original image stays in exactly the same shape: change only
 # actual water-coloured pixels, leaving stones, reeds and shoreline intact.
-water = (b>r*1.32)&(b>g*.99)&(g>65)&(b>95)
+water_seed = (b>r*1.24)&(b>g*.94)&(g>49)&(b>85)
+# Close tiny dark water ripples and lily pads while preserving the original bank.
+water_img=Image.fromarray((water_seed*255).astype('uint8'),'L')
+water=np.asarray(water_img.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15)))>128
 ice = np.stack([
-  np.clip(127+(lum-100)*.29+grain,103,196),
-  np.clip(185+(lum-100)*.21+grain,154,224),
-  np.clip(224+(lum-100)*.13+grain,194,249)
+  np.clip(129+(lum-100)*.07+grain,117,166),
+  np.clip(190+(lum-100)*.06+grain,178,216),
+  np.clip(233+(lum-100)*.04+grain,222,247)
 ],axis=-1)
-a[water]=a[water]*.13+ice[water]*.87
+a[water]=a[water]*.025+ice[water]*.975
 # Stone highlights also acquire snow, without removing rocky texture.
 grey = (np.abs(r-g)<26)&(np.abs(g-b)<28)&(lum>102)
 stone_snow = grey & (rng.random((height,width)) > .65)
