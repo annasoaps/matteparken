@@ -2404,6 +2404,9 @@ button.office-fixture:focus-visible{outline:4px solid #fff4a6;outline-offset:4px
  93%{transform:rotate(5deg) translateY(-3px)}
 }
 @media(prefers-reduced-motion:reduce){#teacherMailBadge{animation:none!important}}
+.park.winter-image-ready .park-background{filter:none}
+.park.winter-image-ready .winter-snow-drifts{display:none}
+.park.winter-image-ready .lake,.park.winter-image-ready .path-v,.park.winter-image-ready .path-h,.park.winter-image-ready .center-circle{opacity:0}
 </style>
 <style>
 /* Matteparken v0447 — an actual noticeboard, with the welcome gift attached. */
@@ -14069,7 +14072,23 @@ document.addEventListener("DOMContentLoaded", () => {
    Ordinarie interaktioner, elevernas dekorationer och sparad parkdata berörs inte. */
 (() => {
   const month=new Date().getMonth();
-  document.querySelector(".park")?.classList.toggle("winter-season",month>=10||month<=2);
+  const park=document.querySelector(".park");
+const winter=month>=10||month<=2;
+park?.classList.toggle("winter-season",winter);
+if(winter && park){
+  const image=park.querySelector(".park-background");
+  if(image){
+    const original=image.getAttribute("src");
+    const fallback=()=>{
+      image.removeEventListener("error",fallback);
+      image.setAttribute("src",original);
+      park.classList.remove("winter-image-ready");
+    };
+    image.addEventListener("error",fallback,{once:true});
+    image.setAttribute("src","assets/startkarta-winter.webp");
+    park.classList.add("winter-image-ready");
+  }
+}
 })();
 </script>
 </body>
