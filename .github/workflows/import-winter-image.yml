@@ -1,0 +1,70 @@
+name: Import approved winter background (one-off)
+on:
+  push:
+    paths:
+      - ".github/workflows/import-winter-image.yml"
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Fetch approved winter art from uploaded media
+        env:
+          IMG_URL: "https://media.canva.com/v2/image-resize/format:PNG/height:941/quality:100/uri:ifs%3A%2F%2FM%2F9c5c1f5a-c1de-424f-bdae-2b1a91703109/watermark:F/width:1672?csig=AAAAAAAAAAAAAAAAAAAAACz-7inH5UoRGcF8OTVqCgTtWYuWVJ6QxyKGA8bMiRzB&exp=1796165301&osig=AAAAAAAAAAAAAAAAAAAAACLNuvPIzQWV2c8tM4spw2KvB0JfqO36lgXaBeYRDMym&signer=media-rpc&token=AAIAAU0AJDljNWMxZjVhLWMxZGUtNDI0Zi1iZGFlLTJiMWE5MTcwMzEwOQAAAAABojPLcwha3gUOG5q_qFj31hhanYx8imED6naSbS1TdZD_il0FEg&x-canva-quality=thumbnail"
+        run: |
+          set -euo pipefail
+          curl --retry 3 --fail --location --silent --show-error "$IMG_URL" -o assets/startkarta-winter.png
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          image=Path("assets/startkarta-winter.png").read_bytes()
+          if image[:8] != b'\x89PNG\r\n\x1a\n':
+              raise SystemExit("Source did not return a PNG")
+          w,h=struct.unpack(">II",image[16:24])
+          print("Received",w,h,"bytes",len(image))
+          if (w,h)!=(1672,941):
+              raise SystemExit("Wrong resolution, keeping existing map unchanged")
+          PY
+      - name: Select winter background while preserving all park items
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("index.html")
+          s=p.read_text()
+          old='document.querySelector(".park")?.classList.toggle("winter-season",month>=10||month<=2);'
+          new='''const park=document.querySelector(".park");
+          const winter=month>=10||month<=2;
+          park?.classList.toggle("winter-season",winter);
+          if(winter && park){
+            const image=park.querySelector(".park-background");
+            if(image){
+              const original=image.src;
+              image.addEventListener("error",()=>{
+                image.src=original;
+                park.classList.remove("winter-image-ready");
+              },{once:true});
+              image.src="assets/startkarta-winter.png";
+              park.classList.add("winter-image-ready");
+            }
+          }'''
+          if old not in s: raise SystemExit("Map season script changed: stop")
+          s=s.replace(old,new,1)
+          css='''.park.winter-image-ready .park-background{filter:none}
+          .park.winter-image-ready .winter-snow-drifts{display:none}
+          .park.winter-image-ready .lake,.park.winter-image-ready .path-v,.park.winter-image-ready .path-h,.park.winter-image-ready .center-circle{opacity:0}
+          '''
+          if '</style>' not in s: raise SystemExit("Missing stylesheet")
+          s=s.replace('</style>',css+'</style>',1)
+          p.write_text(s)
+          PY
+      - name: Commit imported winter background
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/startkarta-winter.png index.html
+          git commit -m "Import approved full-res winter start map and enable seasonal image" || exit 0
+          git push
