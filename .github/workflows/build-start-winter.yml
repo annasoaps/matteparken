@@ -1,0 +1,68 @@
+name: Build winter start map
+on:
+  push:
+    paths:
+      - "tools/build_start_winter.py"
+      - ".github/workflows/build-start-winter.yml"
+permissions:
+  contents: write
+jobs:
+  winter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install pillow numpy
+      - run: python tools/build_start_winter.py
+      - name: Validate winter map dimensions
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          original=Image.open("assets/asset_004_67f3dcefe27d25d0.webp")
+          winter=Image.open("assets/startkarta-winter.webp")
+          assert winter.size==original.size, (winter.size,original.size)
+          print("Validated full-size winter image:",winter.size)
+          PY
+      - name: Enable the actual winter background image
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("index.html")
+          s=p.read_text(encoding="utf-8")
+          old='document.querySelector(".park")?.classList.toggle("winter-season",month>=10||month<=2);'
+          new='''const park=document.querySelector(".park");
+          const winter=month>=10||month<=2;
+          park?.classList.toggle("winter-season",winter);
+          if(winter && park){
+            const image=park.querySelector(".park-background");
+            if(image){
+              const original=image.getAttribute("src");
+              const fallback=()=>{
+                image.removeEventListener("error",fallback);
+                image.setAttribute("src",original);
+                park.classList.remove("winter-image-ready");
+              };
+              image.addEventListener("error",fallback,{once:true});
+              image.setAttribute("src","assets/startkarta-winter.webp");
+              park.classList.add("winter-image-ready");
+            }
+          }'''
+          if old not in s: raise SystemExit("Season script changed; refusing to overwrite")
+          s=s.replace(old,new,1)
+          css='''.park.winter-image-ready .park-background{filter:none}
+          .park.winter-image-ready .winter-snow-drifts{display:none}
+          .park.winter-image-ready .lake,.park.winter-image-ready .path-v,.park.winter-image-ready .path-h,.park.winter-image-ready .center-circle{opacity:0}
+          '''
+          if '</style>' not in s: raise SystemExit("Missing stylesheet")
+          s=s.replace('</style>',css+'</style>',1)
+          p.write_text(s,encoding="utf-8")
+          PY
+      - name: Save finished winter image and site change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/startkarta-winter.webp index.html
+          git commit -m "Build winter start map background and activate seasonal image" || exit 0
+          git push
