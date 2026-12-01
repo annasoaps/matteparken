@@ -482,21 +482,24 @@
       function fit(){
         const w=stage.clientWidth,h=stage.clientHeight;
         if(!w||!h)return;
-        // Fyll hela kartytan utan att töja bilden. Vid breda skärmar
-        // förskjuts beskärningen något nedåt så julgranens topp behålls.
-        // På smala skärmar visas hela kartan så att inga habitat försvinner.
+        // Zooma ut högst 8 procent på breda skärmar, utan att förvränga kartan.
+        // På smalare skärmar behålls hela kartbredden.
         const wide=w/h>=ratio;
-        const cw=w, ch=cw/ratio;
+        const cw=wide?Math.max(h*ratio,w*0.92):w;
+        const ch=cw/ratio;
+        const crop=Math.max(0,ch-h);
+        // Visa mer av sjön, men skydda julgranens topp.
+        const offset=crop>0?-Math.min(crop*0.5,ch*0.07):(h-ch)/2;
         canvas.style.width=cw+"px";
         canvas.style.height=ch+"px";
-        canvas.style.top=(wide?-(ch-h)*0.20:(h-ch)/2)+"px";
+        canvas.style.top=offset+"px";
         // Håll namnskyltarna åtkomliga även när kartans ytterkant beskärs.
-        const top=wide?(ch-h)*0.20:0;
+        const top=Math.max(0,-offset);
         for(const label of canvas.querySelectorAll(".habitat-label")){
           const base=Number(label.dataset.mapY);
           if(!Number.isFinite(base))continue;
           const margin=Math.min(65,h/5);
-          label.style.top=Math.max(top+margin,Math.min(top+(wide?h:ch)-margin,base*ch))+"px";
+          label.style.top=Math.max(top+margin,Math.min(top+Math.min(h,ch)-margin,base*ch))+"px";
         }
       }
       new ResizeObserver(fit).observe(stage);
