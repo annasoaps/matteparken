@@ -168,7 +168,7 @@
     <div class="panel" aria-live="polite">
       <h2 id="detailTitle">Välj ett habitat på kartan</h2>
       <p id="detailDescription">Alla fyra områdena täcker tillsammans hela kartan och delar gränser utan mellanrum.</p>
-      <small id="detailStatus">Det här är en förhandsversion. Inga parkmärken, kottar eller elevföremål ändras här.</small>
+      <small id="detailStatus">Adventskalendern är öppen för inloggade elever. Habitat och julståndets köp är fortfarande under utveckling.</small>
       <div class="legend" id="legend"></div>
     </div>
     <p class="note">Den godkända vinterbakgrunden finns i <code>assets/oster-steg-1-winter.webp</code>. Den ursprungliga kartan <code>assets/oster-steg-1.webp</code> är bevarad. Marknadsståndet, granen och adventskalendern har osynliga klickytor, men kan inte flyttas. Gränserna läses från <code>maps/oster-steg-1.json</code>. Kartpilarna är aktiverade. Förråd och riktiga köp fungerar ännu bara på startkartan.</p>
@@ -211,7 +211,7 @@
             <p id="calendarResultMessage"></p>
           </div>
           <div class="calendar-foot">
-            <p id="calendarFootNote">Förhandsvisning: lucka 1 kan provöppnas. Inga riktiga belöningar delas ut.</p>
+            <p id="calendarFootNote">Logga in med din elevkod för att öppna luckorna.</p>
             <button type="button" id="calendarCloseBtn">Stäng kalendern</button>
           </div>
         </div>
@@ -228,40 +228,60 @@
       const d=document.getElementById("christmasDialog");
       const market=document.getElementById("marketView"),simple=document.getElementById("simpleChristmasView"),card=document.getElementById("christmasDialogCard");
       const calendar=document.getElementById("calendarView"),grid=document.getElementById("calendarGrid"),result=document.getElementById("calendarResult");
-      const previewKey="matteparken_oster_advent_preview_2026_door_1";
-      // Förhandsvisningens lagring är enbart lokal. Elevkonton och riktiga priser/belöningar påverkas inte.
-      function door1Opened(){try{return localStorage.getItem(previewKey)==="opened"}catch{return false}}
-      function storeDoor1(){try{localStorage.setItem(previewKey,"opened")}catch{/* fungerar även utan lokal lagring */}}
-      function showDoorResult(){
+      const rewardNames={winterSnowLantern:"Snölykta",winterSnowman:"Snögubbe",winterGiftStack:"Julklappar",winterMiniTree:"Liten julgran",winterKickSled:"Spark",winterLantern:"Vinterlykta",winterStringLights:"Ljusslinga",winterIceFishing:"Isfiske",winterGarland:"Vinterkrans",winterFireBasket:"Eldkorg",cones:"kottar"};
+      let calendarData=null,calendarBusy=false;
+      const foot=document.getElementById("calendarFootNote");
+      function showDoorResult(claim){
         result.hidden=false;
-        document.getElementById("calendarResultTitle").textContent="🎁 Lucka 1 är öppen!";
-        document.getElementById("calendarResultMessage").textContent="Dagens förhandsöverraskning: en snölykta! När elevbelöningarna kopplas in ska den läggas i förrådet. Inget föremål delas ut här ännu.";
+        document.getElementById("calendarResultTitle").textContent="🎁 Lucka "+claim.day+" är öppen!";
+        document.getElementById("calendarResultMessage").textContent=claim.reward_type==="cones"?claim.reward_amount+" kottar har lagts till ditt saldo.":(rewardNames[claim.reward_type]||"Vinterdekoration")+(claim.delivered?" finns i ditt parkförråd.":" väntar på dig! Gå tillbaka till startkartan så hämtas gåvan till ditt parkförråd när molnsparningen är klar.");
       }
-      function paintCalendar(){
+      function drawCalendar(){
         grid.replaceChildren();
-        const now=new Date(),december=now.getMonth()===11;
+        const claims=new Map((calendarData?.claims||[]).map(x=>[x.day,x]));
         for(let day=1;day<=24;day++){
           const door=document.createElement("button");door.type="button";door.className="calendar-door";
-          const inside=document.createElement("span");inside.className="door-inside";inside.textContent=day===1?"🕯️":"🎁";
+          const claim=claims.get(day);
+          const inside=document.createElement("span");inside.className="door-inside";inside.textContent=claim?.reward_type==="cones"?"🌰":claim?.reward_type==="winterSnowLantern"?"🕯️":"🎁";
           const front=document.createElement("span");front.className="door-front";
           const number=document.createElement("span");number.className="door-number";number.textContent=String(day);
           const holly=document.createElement("span");holly.className="door-holly";holly.textContent="🌿";
           const knob=document.createElement("span");knob.className="door-knob";
           front.append(number,holly,knob);door.append(inside,front);
-          const open=day===1 && door1Opened();
-          if(open){door.classList.add("opened");}
-          // Lucka 1 är den färdiga mallen. Kommande luckor visas men delas inte ut i testläget.
-          const available=day===1 && (open || (december && now.getDate()>=1));
-          door.disabled=!available;
-          door.setAttribute("aria-label",day===1?(open?"Lucka 1, redan öppnad":"Öppna lucka 1"):"Lucka "+day+", ännu inte färdig för öppning");
-          door.title=day===1?(open?"Lucka 1 är öppnad":"Öppna lucka 1"):"Kommande lucka";
-          if(day===1)door.addEventListener("click",()=>{
-            if(!door1Opened()){storeDoor1();door.classList.add("opened");door.setAttribute("aria-label","Lucka 1, redan öppnad");}
-            showDoorResult();
+          if(claim)door.classList.add("opened");
+          const available=Boolean(calendarData?.ok && day<=calendarData.available);
+          door.disabled=calendarBusy||!available;
+          door.setAttribute("aria-label","Lucka "+day+(claim?", redan öppnad":available?", öppna":", låst"));
+          door.title=door.getAttribute("aria-label");
+          door.addEventListener("click",async()=>{
+            if(calendarBusy)return;
+            if(claim){showDoorResult(claim);return;}
+            calendarBusy=true;drawCalendar();
+            try{
+              const response=await window.osterAdventClient.rpc("student_advent_2026",{p_day:day});
+              if(response.error||!response.data?.ok)throw new Error(response.error?.message||response.data?.reason||"Luckan är låst.");
+              calendarData=response.data;
+              const opened=calendarData.claims.find(x=>x.day===day);
+              if(opened)showDoorResult(opened);
+              foot.textContent="Öppnade luckor sparas på ditt elevkonto. Missade luckor kan öppnas i efterhand.";
+            }catch(error){foot.textContent="Luckan kunde inte öppnas just nu. Försök igen.";}
+            finally{calendarBusy=false;drawCalendar();}
           });
           grid.appendChild(door);
         }
-        result.hidden=true;
+      }
+      async function paintCalendar(){
+        result.hidden=true;calendarData=null;drawCalendar();
+        foot.textContent="Hämtar dina luckor …";
+        try{
+          await window.osterAdventReady;
+          if(!window.osterAdventClient){foot.textContent="Logga in med din elevkod på startkartan för att öppna luckorna.";return;}
+          const response=await window.osterAdventClient.rpc("student_advent_2026",{p_day:null});
+          if(response.error||!response.data?.ok)throw new Error("Ingen giltig elevsession");
+          calendarData=response.data;
+          foot.textContent="Öppnade luckor sparas på ditt elevkonto. Missade luckor kan öppnas i efterhand.";
+          drawCalendar();
+        }catch(error){foot.textContent="Kalendern kunde inte ansluta. Kontrollera elevinloggningen på startkartan.";}
       }
 
       const message=document.getElementById("christmasDialogMessage"),title=document.getElementById("simpleChristmasTitle"),close=document.getElementById("closeChristmasDialog");
@@ -293,7 +313,7 @@
       let origin=null;
       const entries={
         tree:{title:"✨ Julgranen",message:"Julmarknadens fasta gran. Den är en del av miljön och kan inte flyttas."},
-        calendar:{title:"🎁 Matteparkens adventskalender",message:"Här ska adventskalendern med 24 klickbara luckor öppnas. Luckorna byggs i nästa steg."}
+        calendar:{title:"🎁 Matteparkens adventskalender",message:"Öppna adventskalenderns 24 luckor."}
       };
       document.querySelectorAll("[data-christmas]").forEach(el=>el.addEventListener("click",()=>{
         origin=el;
@@ -385,7 +405,7 @@
   <script>
     // Öster steg 1 läser samma befintliga elevsession som startkartan.
     // Endast identifiering: här görs inga databasändringar eller belöningsköp.
-    (async function connectOsterStudent(){
+    window.osterAdventReady=(async function connectOsterStudent(){
       const status=document.getElementById("osterAccountStatus");
       const setStatus=(message)=>{if(status)status.textContent=message;};
       try{
@@ -423,7 +443,8 @@
             name=selection.displayName.trim().slice(0,40);
           }
         }catch{/* Namn är bara en lokal visningsinställning. */}
-        setStatus("☁️ "+(name?"Hej "+name+"! ":"")+"Öster steg 1 är kopplad till ditt elevkonto. Kartan är fortfarande en förhandsversion: inga föremål eller belöningar sparas här ännu.");
+        window.osterAdventClient=client;
+        setStatus("☁️ "+(name?"Hej "+name+"! ":"")+"Öster steg 1 är kopplad till ditt elevkonto. Adventskalendern sparar dina luckor.");
       }catch(error){
         console.warn("Öster: elevkoppling kunde inte läsas",error);
         setStatus("⚠️ Kunde inte verifiera elevkontot. Du kan granska kartan, men inga ändringar sparas.");
