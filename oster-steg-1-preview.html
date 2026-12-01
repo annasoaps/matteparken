@@ -151,6 +151,13 @@
 @media(max-width:760px){.game{grid-template-rows:58px minmax(0,1fr) 68px}.brand span:last-child{display:none}.topbar{gap:7px}#osterAccountStatus{top:62px}}
 @media(max-width:680px){.badge-pill{display:none}.habitat-label.habitat-locked{min-width:100px;padding:6px;border-width:2px;border-radius:9px}.habitat-label.habitat-locked .name{font-size:12px}.habitat-label.habitat-locked .state{font-size:10px}.habitat-lock-icon{font-size:19px}.messagebar{padding:0 10px}.messagebar .hint{display:none}}
 @media(max-width:600px){.map-back-arrow{left:4px;width:43px;height:54px;font-size:30px}}
+
+/* En gemensam proportionell kartduk för bilden, habitat och alla klickytor. */
+.stage{background:#a7c7db;isolation:isolate}
+.east-map-canvas{position:absolute;left:50%;top:0;width:100%;height:auto;aspect-ratio:1672/941;transform:translateX(-50%)}
+.east-map-canvas .background{object-fit:contain}
+.christmas-dialog{z-index:80}
+
 </style>
 </head>
 <body>
@@ -159,8 +166,9 @@
     <div id="osterAccountStatus" role="status" aria-live="polite">☁️ Ansluter …</div>
     <div id="stage" class="stage winter" aria-label="Öster Steg 1 i vinterskrud med fyra habitat">
       <a class="map-back-arrow" href="./" aria-label="Tillbaka till startkartan" title="Tillbaka till startkartan">←</a>
+      <div id="eastMapCanvas" class="east-map-canvas">
       <img class="background" id="mapBackground" src="assets/oster-steg-1-winter.webp" alt="Öster Steg 1 på vintern, med frusen sjö, julmarknadsstånd, julgran och adventskalender" onerror="this.onerror=null;this.src='assets/oster-steg-1.webp'">
-      <svg class="regions" id="regions" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="Habitatgränser"></svg>
+      <svg class="regions" id="regions" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid meet" aria-label="Habitatgränser"></svg>
       <div class="labels" id="mapLabels"></div>
       <div class="christmas-objects" aria-label="Fasta objekt på julmarknaden">
         <button class="christmas-object stall" data-christmas="stall" type="button"  aria-label="Öppna julmarknadens dekorationsstånd">
@@ -175,6 +183,7 @@
           <img src="assets/christmas/calendar.svg" alt="" draggable="false" />
           <span class="object-name">Adventskalender</span>
         </button>
+      </div>
       </div>
     </div>
     <footer class="messagebar"><span id="detailTitle">💬 Välkommen till Öster steg 1!</span><span class="hint" id="detailDescription">Besök julmarknaden eller öppna adventskalendern.</span><span id="detailStatus" hidden></span></footer>
@@ -378,7 +387,7 @@
           p.addEventListener("click",()=>choose(h,p));
           p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(h,p)}});
           const label=make("button","habitat-label "+(h.initiallyUnlocked?"habitat-open":"habitat-locked"));label.type="button";
-          label.style.left=(100*h.position.x/W)+"%";label.style.top=(100*h.position.y/H)+"%";
+          label.style.left=(100*h.position.x/W)+"%";label.style.top=(100*h.position.y/H)+"%";label.dataset.mapY=String(h.position.y/H);
           const name=make("span","name");name.textContent=h.icon+" "+h.name;
           const state=make("span","state "+(h.initiallyUnlocked?"open":"locked"));state.textContent=h.initiallyUnlocked?"✓ Öppen":"🔒 Låst";
           if(!h.initiallyUnlocked){const lock=make("span","habitat-lock-icon");lock.textContent="🔒";label.appendChild(lock);} state.textContent=h.initiallyUnlocked?"✓ Öppen":"Låst";label.append(name,state);
@@ -464,6 +473,35 @@
         console.warn("Öster: elevkoppling kunde inte läsas",error);
         setStatus("⚠️ Kunde inte verifiera elevkontot. Du kan granska kartan, men inga ändringar sparas.");
       }
+    })();
+  </script>
+  <script>
+    (() => {
+      const stage=document.getElementById("stage"), canvas=document.getElementById("eastMapCanvas");
+      const ratio=1672/941;
+      function fit(){
+        const w=stage.clientWidth,h=stage.clientHeight;
+        if(!w||!h)return;
+        // Fyll hela kartytan utan att töja bilden. Vid breda skärmar
+        // förskjuts beskärningen något nedåt så julgranens topp behålls.
+        // På smala skärmar visas hela kartan så att inga habitat försvinner.
+        const wide=w/h>=ratio;
+        const cw=w, ch=cw/ratio;
+        canvas.style.width=cw+"px";
+        canvas.style.height=ch+"px";
+        canvas.style.top=(wide?-(ch-h)*0.20:(h-ch)/2)+"px";
+        // Håll namnskyltarna åtkomliga även när kartans ytterkant beskärs.
+        const top=wide?(ch-h)*0.20:0;
+        for(const label of canvas.querySelectorAll(".habitat-label")){
+          const base=Number(label.dataset.mapY);
+          if(!Number.isFinite(base))continue;
+          const margin=Math.min(65,h/5);
+          label.style.top=Math.max(top+margin,Math.min(top+(wide?h:ch)-margin,base*ch))+"px";
+        }
+      }
+      new ResizeObserver(fit).observe(stage);
+      new MutationObserver(fit).observe(document.getElementById("mapLabels"),{childList:true});
+      fit();
     })();
   </script>
 </body>
