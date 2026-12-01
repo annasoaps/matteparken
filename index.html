@@ -109,6 +109,19 @@ window.MATTEZOO_TEACHER_PLAN = {
     display:block;z-index:0;pointer-events:none;user-select:none;
     image-rendering:auto;
   }
+  /* Sidopil mot Öster steg 1. Sitter mitt på kartans högra kortsida. */
+  .map-east-arrow{
+    position:absolute;right:9px;top:50%;transform:translateY(-50%);
+    z-index:25;width:56px;height:68px;display:grid;place-items:center;
+    border:3px solid #536a56;border-radius:20px 8px 8px 20px;
+    background:rgba(255,249,226,.94);color:#354d3c;cursor:pointer;
+    box-shadow:0 5px 0 rgba(39,58,43,.25);font-size:38px;line-height:1;
+    transition:background .15s,box-shadow .15s;
+  }
+  .map-east-arrow:hover{background:#fffaf0;box-shadow:0 5px 0 rgba(39,58,43,.3)}
+  .map-east-arrow:focus-visible{outline:3px solid #f8cb57;outline-offset:3px}
+  @media(max-width:600px){.map-east-arrow{right:4px;width:43px;height:54px;font-size:30px}}
+
   /* Vinter på startkartans ORIGINALBILD, utan vita diset från föregående version.
    Pixelvis snö på gröna ytor: blått vatten och bruna stigar behåller sin färg,
    och elevernas föremål ligger ovanför effekten. */
@@ -2671,6 +2684,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 
   <section class="park">
     <img class="park-background" src="assets/asset_004_67f3dcefe27d25d0.webp" alt="" aria-hidden="true" />
+    <button class="map-east-arrow" id="goToOster" type="button" aria-label="Till Öster steg 1" title="Till Öster steg 1">←</button>
 
     <div class="path-v"></div>
     <div class="path-h"></div>
@@ -8280,6 +8294,16 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     $$(".build-zone").forEach((zone) => zone.classList.remove("active"));
     renderParkItems();
   }
+
+  // Navigera först efter att ett eventuellt oplacerat föremål återförts tryggt.
+  // Förrådsföremål tas numera inte bort förrän de faktiskt har placerats.
+  document.getElementById("goToOster")?.addEventListener("click",()=>{
+    if(placementMode){
+      returnUnplacedItem();
+      exitPlacementMode();
+    }
+    window.location.assign("oster-steg-1-preview.html");
+  });
 
   function beginMovingParkItem(item, pointerEvent=null){
     if(!item || placementMode) return;
