@@ -250,6 +250,51 @@
       if (blocked && sameStudent()) void onStudentReady();
     }
   }
+  // Adventgåvor hämtas först när den befintliga ägar- och molnkontrollen är klar.
+  let adventBusy=false;
+  async function deliverAdvent(){
+    if(!ready || blocked || !sameStudent() || syncing || adventBusy) return;
+    adventBusy=true;
+    const owner=studentId, expected=headId, values=localValues();
+    try{
+      const check=await client().rpc("student_advent_2026",{p_day:null});
+      if(check.error || !check.data?.ok || !check.data.claims?.some(x=>!x.delivered && x.reward_type!=="cones"))return;
+      if(!ready || blocked || !sameStudent() || owner!==studentId || syncing || expected!==headId || !sameValues(values,localValues()))return;
+      syncing=(async()=>{
+        const r=await client().rpc("student_advent_deliver_2026",{p_snapshot:snap(values),p_expected_latest_id:expected});
+        if(r.error)throw r.error;
+        if(!r.data?.ok){
+          if(r.data?.reason==="newer_cloud_version"){ready=false;blocked=true;}
+          return;
+        }
+        if(!r.data.delivered || !sameStudent() || owner!==studentId)return;
+        const remote=validSnapshot(r.data.snapshot);
+        const live=localValues();
+        if(sameValues(live,values)){
+          const stock=JSON.parse(remote.inventory.value);
+          MZ.state.inventory=stock;
+          localStorage.setItem(MZ.keys.inventory,remote.inventory.value);
+        }else{
+          // Bevara nya lokala ändringar som gjordes medan nätverksanropet pågick.
+          const stock=JSON.parse(live.inventory?.value||"{}");
+          for(const [type,count] of Object.entries(r.data.delta||{}))stock[type]=Math.max(0,Number(stock[type])||0)+Number(count);
+          MZ.state.inventory=stock;
+          localStorage.setItem(MZ.keys.inventory,JSON.stringify(stock));
+        }
+        headId=r.data.id;lastCloudValues=remote;
+        markOwner(studentId,headId,remote);lastPushAt=Date.now();
+        MZ.park?.updateShopUI?.();MZ.office?.render?.();
+        message("🎁 Adventsgåvan finns nu i ditt parkförråd!");
+      })();
+      try{await syncing;}finally{syncing=null;}
+    }catch(error){console.warn("Adventsgåvan hämtas igen när molnet är tillgängligt.",error);}
+    finally{
+      adventBusy=false;
+      if(blocked && sameStudent())void onStudentReady();
+      else if(ready && !sameProgress(localValues(),lastCloudValues))schedule();
+    }
+  }
+
   function schedule({urgent=false}={}) {
     if (!enabled || !ready || blocked || !sameStudent()) return;
     urgentSavePending = urgentSavePending || urgent;
@@ -304,6 +349,7 @@
                 blocked=false;ready=true;headId=newHead;lastCloudValues=values;
                 markOwner(id,newHead,values);lastPushAt=Date.now();
                 message("☁️✓ Din park är sparad i molnet. Samma park öppnas nu på alla enheter.");
+                void deliverAdvent();
               } catch(error) {
                 console.warn("Koppla park till elevkod:",error);
                 message("⚠️ Kunde inte spara kopian. Den lokala parken är oförändrad.",true);
@@ -368,7 +414,7 @@
         message("⚠️ Molnsparningen kunde inte startas. Din park är kvar lokalt.",true);
       }
     })();
-    try { await connecting; } finally { connecting=null; }
+    try { await connecting; } finally { connecting=null; if(ready)void deliverAdvent(); }
   }
 
   async function checkCloudFreshness() {
@@ -453,7 +499,7 @@
     });
     window.addEventListener("pagehide",() => {if (ready) void push({force:true});});
     window.setInterval(() => {
-      if (ready) void checkCloudFreshness().then(() => schedule());
+      if (ready) void checkCloudFreshness().then(() => {schedule();void deliverAdvent();});
       else if (!blocked) void onStudentReady();
     },60000);
   }
