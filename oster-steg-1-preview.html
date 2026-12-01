@@ -162,6 +162,12 @@
 .east-map-canvas .background{object-fit:contain}
 .christmas-dialog{z-index:80}
 
+
+/* Klickytor avlästa från den nya breda vinterbilden. */
+.wide-winter .christmas-object.stall{left:7.3%;top:24%;width:11.5%;height:23%}
+.wide-winter .christmas-object.tree{left:17.2%;top:12.5%;width:6.4%;height:28%}
+.wide-winter .christmas-object.calendar{left:22.5%;top:30.5%;width:5.5%;height:15.5%}
+.wide-winter .east-map-canvas{aspect-ratio:1858/846}
 </style>
 </head>
 <body>
@@ -365,7 +371,22 @@
       try {
         const response=await fetch("maps/oster-steg-1.json",{cache:"no-store"});
         if(!response.ok)throw new Error("Kunde inte läsa kartans definition (HTTP "+response.status+").");
-        const data=await response.json(),b=data.boundaries,W=data.width,H=data.height;
+        const data=await response.json();
+        const month=Number(new Intl.DateTimeFormat("en",{month:"numeric",timeZone:"Europe/Stockholm"}).format(new Date()));
+        const winter=month>=11||month<=3;
+        const wideWinter= winter;
+        // Vinterkartan har en ny, bredare bild. Sommarversionen behåller originalkoordinaterna.
+        const W=wideWinter?1858:data.width,H=wideWinter?846:data.height;
+        const b=wideWinter?{
+          lakeNorth:[[0,310],[85,290],[145,273],[220,250],[305,238],[390,250],[470,280],[560,306],[640,340],[710,390],[770,455],[820,510],[910,568]],
+          lakeSouth:[[205,846],[295,788],[380,744],[475,700],[570,681],[680,665],[775,630],[850,590],[910,568]],
+          riverNorth:[[910,568],[1000,538],[1110,508],[1230,478],[1340,443],[1450,416],[1570,390],[1690,373],[1800,365],[1858,350]],
+          southDivider:[[910,568],[910,846]]
+        }:data.boundaries;
+        const widePositions={oster_sjon:[375,540],oster_berget:[1090,250],oster_baveran:[1500,650],oster_sodra_stranden:[680,775]};
+        stage.dataset.mapRatio=String(W/H);
+        stage.classList.toggle("wide-winter",wideWinter);
+        stage.classList.toggle("winter",winter);
         svg.setAttribute("viewBox","0 0 "+W+" "+H);
         const reversed=(a)=>a.slice().reverse();
         const polygons={
@@ -392,7 +413,7 @@
           p.addEventListener("click",()=>choose(h,p));
           p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(h,p)}});
           const label=make("button","habitat-label "+(h.initiallyUnlocked?"habitat-open":"habitat-locked"));label.type="button";
-          label.style.left=(100*h.position.x/W)+"%";label.style.top=(100*h.position.y/H)+"%";label.dataset.mapY=String(h.position.y/H);
+          const pos=wideWinter?widePositions[h.id]:[h.position.x,h.position.y]; label.style.left=(100*pos[0]/W)+"%";label.style.top=(100*pos[1]/H)+"%";label.dataset.mapY=String(pos[1]/H);
           const name=make("span","name");name.textContent=h.icon+" "+h.name;
           const state=make("span","state "+(h.initiallyUnlocked?"open":"locked"));state.textContent=h.initiallyUnlocked?"✓ Öppen":"🔒 Låst";
           if(!h.initiallyUnlocked){const lock=make("span","habitat-lock-icon");lock.textContent="🔒";label.appendChild(lock);} state.textContent=h.initiallyUnlocked?"✓ Öppen":"Låst";label.append(name,state);
@@ -404,11 +425,9 @@
           labels.appendChild(label);
 
         });
-        const month=Number(new Intl.DateTimeFormat("en",{month:"numeric",timeZone:"Europe/Stockholm"}).format(new Date()));
-        const winter=month>=11||month<=3;
-        stage.classList.toggle("winter",winter);
         const image=document.getElementById("mapBackground");
-        image.src=winter?(data.winterBackground||"assets/oster-steg-1-winter.webp"):(data.summerBackground||"assets/oster-steg-1.webp");
+        image.src=wideWinter?"assets/a_detailed_pixel_art_winter_landscape_scene_ident.png":(data.summerBackground||"assets/oster-steg-1.webp");
+        window.dispatchEvent(new Event("east-map-layout"));
       } catch(err){
         title.textContent="Det gick inte att läsa kartan";
         description.textContent=err.message;
@@ -483,13 +502,13 @@
   <script>
     (() => {
       const stage=document.getElementById("stage"), canvas=document.getElementById("eastMapCanvas");
-      const ratio=1672/941;
+      const mapRatio=()=>Number(stage.dataset.mapRatio)||1672/941;
       const extension=document.getElementById("eastLandscapeExtension");
       const image=document.getElementById("mapBackground");
       function paintExtension(){
         const w=stage.clientWidth,h=stage.clientHeight;
         if(!w||!h||!image.complete||!image.naturalWidth)return;
-        const cw=Math.min(w,h*ratio),ch=cw/ratio,x=(w-cw)/2,y=(h-ch)/2;
+        const ratio=mapRatio(); const cw=Math.min(w,h*ratio),ch=cw/ratio,x=(w-cw)/2,y=(h-ch)/2;
         const dpr=Math.min(window.devicePixelRatio||1,2);
         extension.width=Math.round(w*dpr);extension.height=Math.round(h*dpr);
         const ctx=extension.getContext("2d");if(!ctx)return;
@@ -517,12 +536,12 @@
           ctx.drawImage(image,0,Math.max(0,ih-3),iw,Math.min(3,ih),0,y+ch,w,y);
         }
       }
-      image.addEventListener("load",paintExtension);
+      image.addEventListener("load",()=>fit()); window.addEventListener("east-map-layout",()=>fit());
       function fit(){
         const w=stage.clientWidth,h=stage.clientHeight;
         if(!w||!h)return;
         // Hela originalkartan visas, utan beskärning eller förvrängning.
-        const cw=Math.min(w,h*ratio), ch=cw/ratio;
+        const ratio=mapRatio(); const cw=Math.min(w,h*ratio), ch=cw/ratio;
         canvas.style.width=cw+"px";
         canvas.style.height=ch+"px";
         canvas.style.top=(h-ch)/2+"px";
