@@ -91,10 +91,17 @@
       const b=document.createElement("button");b.type="button";b.className="east-stock-item";
       const i=document.createElement("span");i.textContent=icon;b.append(i,document.createTextNode(name+" × "+count));
       b.disabled=!editable||busy;
-      b.addEventListener("click",()=>{selected=type;panel.hidden=true;stage.classList.add("east-building");button.textContent="✕ Avbryt placering";say("Klicka på sjön för att placera "+name+".");});
+      b.addEventListener("click",()=>selectDecoration(type));
       grid.appendChild(b);
     }
     if(!grid.children.length){const p=document.createElement("p");p.textContent="Inga vinterdekorationer i förrådet ännu. Öppna en kalenderlucka!";grid.appendChild(p);}
+  }
+  function selectDecoration(type){
+    if(!editable||busy||!catalog[type]||!(Number(stock[type])>0))return false;
+    selected=type;panel.hidden=true;stage.classList.add("east-building");
+    button.textContent="✕ Avbryt placering";
+    say("Klicka på sjön för att placera "+catalog[type][0]+".");
+    return true;
   }
   function cancel(){selected=null;stage.classList.remove("east-building");button.textContent="📦 Parkförråd";}
   function inside(x,y,poly){
@@ -147,5 +154,13 @@
   });
   close.addEventListener("click",()=>{panel.hidden=true;});
   window.addEventListener("keydown",e=>{if(e.key==="Escape"){cancel();panel.hidden=true;}});
-  load().catch(e=>console.warn("Öster förråd",e));
+  load().then(()=>{
+    const url=new URL(location.href),type=url.searchParams.get("place");
+    if(!type)return;
+    url.searchParams.delete("place");history.replaceState(null,"",url);
+    if(!selectDecoration(type)){
+      panel.hidden=false;
+      if(editable)say("Det valda föremålet kan inte placeras här ännu. Välj en vinterdekoration.");
+    }
+  }).catch(e=>{console.warn("Öster förråd",e);say("Förrådet kunde inte laddas.");});
 })();
