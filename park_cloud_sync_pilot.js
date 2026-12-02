@@ -61,6 +61,7 @@
   function hasProgress() {
     const items = getPart("parkItems", []);
     if (Array.isArray(items) && items.length) return true;
+    const east=getPart("eastParkItems",[]);if(Array.isArray(east)&&east.length)return true;
     const stock = getPart("inventory", {});
     if (Object.values(stock || {}).some(n => Number(n) > 0)) return true;
     const tutorial = getPart("onboarding", {});
@@ -504,5 +505,15 @@
     },60000);
   }
 
-  MZ.cloudParkSync={init,onStudentReady,enabled:()=>enabled};
+  // Öster får endast redigera en aktuell molnkopia. Startkartans lokala ändringar
+  // sparas först; vid konflikt kan eleven fortfarande besöka kartan utan att bygga.
+  async function prepareEast(){
+    if(!enabled || MZ.teacherTest?.enabled)return false;
+    await onStudentReady();
+    if(syncing)await syncing;
+    if(!ready||blocked||!sameStudent())return false;
+    await push({force:true});
+    return Boolean(ready&&!blocked&&sameStudent()&&headId&&sameProgress(localValues(),lastCloudValues));
+  }
+  MZ.cloudParkSync={init,onStudentReady,prepareEast,enabled:()=>enabled};
 })();
