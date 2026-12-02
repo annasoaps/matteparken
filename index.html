@@ -8299,12 +8299,14 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   // Navigera först efter att ett eventuellt oplacerat föremål återförts tryggt.
   // Förrådsföremål tas numera inte bort förrän de faktiskt har placerats.
   document.getElementById("goToOster")?.addEventListener("click",async()=>{
+    // Förrådsföremål ligger kvar i lagret tills placeringen verkligen sparas.
+    const carry=placementSource==="storage" && placementMode && Number(state.inventory[placementMode])>0 ? placementMode:null;
     if(placementMode){
       returnUnplacedItem();
       exitPlacementMode();
     }
     const button=document.getElementById("goToOster"); if(button.disabled)return; button.disabled=true;
-    try { if(MZ.cloudParkSync?.prepareEast) await MZ.cloudParkSync.prepareEast(); window.location.assign("oster-steg-1-preview.html"); } finally {button.disabled=false;}
+    try { if(MZ.cloudParkSync?.prepareEast) await MZ.cloudParkSync.prepareEast(); window.location.assign("oster-steg-1-preview.html"+(carry?"?place="+encodeURIComponent(carry):"")); } finally {button.disabled=false;}
   });
 
   function beginMovingParkItem(item, pointerEvent=null){
