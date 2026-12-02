@@ -168,6 +168,23 @@
 .wide-winter .christmas-object.tree{left:17.2%;top:12.5%;width:6.4%;height:28%}
 .wide-winter .christmas-object.calendar{left:22.5%;top:30.5%;width:5.5%;height:15.5%}
 .wide-winter .east-map-canvas{aspect-ratio:1858/846}
+
+#eastPlacedItems{position:absolute;inset:0;z-index:5;pointer-events:none}
+.east-decoration{position:absolute;transform:translate(-50%,-90%);font-size:clamp(23px,3vw,48px);background:none;border:0;padding:0;line-height:1;cursor:pointer;pointer-events:auto;filter:drop-shadow(2px 3px 2px #34485b65)}
+.east-decoration:focus-visible{outline:2px solid #f4cb65;border-radius:6px}
+#eastInventoryButton{position:absolute;z-index:29;right:12px;bottom:72px;border:3px solid #536a56;border-radius:12px;padding:10px 15px;background:#fff9e9;box-shadow:0 3px 0 #667553;font-weight:800;cursor:pointer}
+#eastInventoryPanel{position:absolute;z-index:50;right:12px;bottom:125px;width:min(340px,calc(100% - 24px));max-height:70%;overflow:auto;background:#fff9e9;border:3px solid #536a56;border-radius:14px;padding:14px;box-shadow:0 6px 24px #25352b55}
+#eastInventoryPanel[hidden]{display:none}
+.east-stock-title{display:flex;align-items:center;justify-content:space-between;font-size:18px}
+#eastInventoryClose{border:0;background:transparent;cursor:pointer;font-size:19px}
+#eastInventoryStatus{font-size:13px;line-height:1.4}
+#eastInventoryItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.east-stock-item{border:2px solid #9bad9c;border-radius:9px;background:#f5efd9;padding:9px 5px;cursor:pointer;font-size:13px}
+.east-stock-item span{display:block;font-size:30px}
+.east-stock-item:disabled{opacity:.5;cursor:default}
+.east-building #eastMapCanvas{cursor:crosshair}
+.east-building .christmas-objects,.east-building .labels,.east-building #eastPlacedItems{pointer-events:none}
+.east-building .christmas-object,.east-building .habitat-label,.east-building .east-decoration{pointer-events:none}
 </style>
 </head>
 <body>
@@ -181,6 +198,7 @@
       <img class="background" id="mapBackground" src="assets/oster-steg-1-winter.webp" alt="Öster Steg 1 på vintern, med frusen sjö, julmarknadsstånd, julgran och adventskalender" onerror="this.onerror=null;this.src='assets/oster-steg-1.webp'">
       <svg class="regions" id="regions" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid meet" aria-label="Habitatgränser"></svg>
       <div class="labels" id="mapLabels"></div>
+      <div id="eastPlacedItems" aria-label="Placerade dekorationer"></div>
       <div class="christmas-objects" aria-label="Fasta objekt på julmarknaden">
         <button class="christmas-object stall" data-christmas="stall" type="button"  aria-label="Öppna julmarknadens dekorationsstånd">
           <img src="assets/christmas/stall.svg" alt="" draggable="false" />
@@ -197,6 +215,8 @@
       </div>
       </div>
     </div>
+    <button id="eastInventoryButton" type="button" aria-label="Öppna parkförrådet">📦 Parkförråd</button>
+    <div id="eastInventoryPanel" hidden role="dialog" aria-label="Parkförråd"><div class="east-stock-title"><strong>📦 Parkförråd</strong><button id="eastInventoryClose" type="button" aria-label="Stäng">✕</button></div><p id="eastInventoryStatus" role="status"></p><div id="eastInventoryItems"></div></div>
     <footer class="messagebar"><span id="detailTitle">💬 Välkommen till Öster steg 1!</span><span class="hint" id="detailDescription">Besök julmarknaden eller öppna adventskalendern.</span><span id="detailStatus" hidden></span></footer>
     <div id="christmasDialog" class="christmas-dialog" role="dialog" aria-modal="true" aria-labelledby="christmasDialogTitle" aria-hidden="true">
       <div class="dialog-card" id="christmasDialogCard">
@@ -396,6 +416,7 @@
           oster_sodra_stranden:[...b.lakeSouth,...b.southDivider.slice(1)]
         };
 
+        window.eastPlacementGeometry={width:W,height:H,lake:polygons.oster_sjon};
         const toPoints=(p)=>p.map(x=>x.join(",")).join(" ");
         const make=(tag,classes)=>{const el=document.createElement(tag);if(classes)el.className=classes;return el};
         const rgba=(hex,alpha)=>{const n=parseInt(hex.slice(1),16);return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+alpha+")"};
@@ -560,5 +581,6 @@
       fit();
     })();
   </script>
+  <script src="east_placement.js?v=20261202"></script>
 </body>
 </html>
