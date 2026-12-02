@@ -1,0 +1,143 @@
+// Öster: gemensamt förråd, separat placering, atomisk molnsparning via befintlig CAS-RPC.
+(() => {
+  "use strict";
+  const stage=document.getElementById("stage"), canvas=document.getElementById("eastMapCanvas");
+  const layer=document.getElementById("eastPlacedItems"), panel=document.getElementById("eastInventoryPanel");
+  const status=document.getElementById("eastInventoryStatus"), grid=document.getElementById("eastInventoryItems");
+  const button=document.getElementById("eastInventoryButton"), close=document.getElementById("eastInventoryClose");
+  const inventoryKey="mzLakeTest0376_mattezooInventory_v1", eastKey="matteparken-east-park-items-v1";
+  const ownerKey="matteparken-park-sync-owner-v1";
+  const catalog={
+    winterSnowman:["Snögubbe","⛄"],winterSnowLantern:["Snölykta","🕯️"],
+    winterGiftStack:["Julklappar","🎁"],winterMiniTree:["Liten julgran","🎄"],
+    winterKickSled:["Spark","🛷"],winterLantern:["Vinterlykta","🏮"],
+    winterStringLights:["Ljusslinga","✨"],winterIceFishing:["Isborr och pimpelhål","🎣"],
+    winterGarland:["Julgirlang","🎀"],winterFireBasket:["Eldkorg","🔥"]
+  };
+  let student=null,record=null,stock={},placed=[],selected=null,busy=false,editable=false;
+  const say=t=>{status.textContent=t;document.getElementById("detailTitle").textContent=t;};
+  const parse=(v,f)=>{try{return JSON.parse(v??"null")??f;}catch{return f;}};
+  const readOwner=()=>parse(localStorage.getItem(ownerKey),null);
+  const sameProgress=(a,b)=>{
+    if(!a||!b)return false;
+    const names=new Set([...Object.keys(a),...Object.keys(b)]);
+    for(const n of names)if(n!=="parkDay"&&n!=="lastVisitDate"&&(a[n]?.key!==b[n]?.key||a[n]?.value!==b[n]?.value))return false;
+    return true;
+  };
+  function localMatches(owner){
+    if(!owner||!owner.savedValues)return false;
+    const current={};
+    for(const [name,entry] of Object.entries(owner.savedValues)){
+      const value=localStorage.getItem(entry.key);
+      if(value!==null)current[name]={key:entry.key,value};
+    }
+    // Föremål får aldrig flyttas om det finns osparade lokala ändringar.
+    for(const [name,key] of [["inventory",inventoryKey],["eastParkItems",eastKey]]){
+      const value=localStorage.getItem(key);if(value!==null)current[name]={key,value};
+    }
+    return sameProgress(current,owner.savedValues);
+  }
+  async function load(){
+    editable=false;
+    await window.osterAdventReady;
+    const client=window.osterAdventClient;
+    if(!client){say("Logga in på startkartan för att använda förrådet.");return;}
+    const r=await client.from("students").select("id").maybeSingle();
+    if(r.error||!r.data){say("Elevkontot kunde inte verifieras.");return;}
+    student=r.data.id;
+    const result=await client.from("student_park_snapshots").select("id,snapshot").eq("student_id",student).order("saved_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle();
+    if(result.error)throw result.error;
+    record=result.data;
+    const v=record?.snapshot?.values||{};
+    stock=parse(v.inventory?.value,{});
+    placed=parse(v.eastParkItems?.value,[]);
+    if(!Array.isArray(placed))placed=[];
+    render();
+    const owner=readOwner();
+    editable=Boolean(record&&owner?.studentId===student&&owner.snapshotId===record.id&&localMatches(owner));
+    say(editable?"Välj en dekoration att placera på sjön.":"Gå tillbaka till startkartan och vänta tills parken är sparad i molnet.");
+    renderStock();
+  }
+  function render(){
+    layer.replaceChildren();
+    for(const item of placed){
+      if(!catalog[item.type]||!Number.isFinite(item.x)||!Number.isFinite(item.y))continue;
+      const el=document.createElement("button");el.type="button";el.className="east-decoration";
+      el.style.left=item.x+"%";el.style.top=item.y+"%";el.textContent=catalog[item.type][1];
+      el.title=catalog[item.type][0]+" · klicka för att återföra till förrådet";
+      el.setAttribute("aria-label",el.title);
+      el.addEventListener("click",async e=>{
+        e.stopPropagation();
+        if(!editable||busy||selected)return;
+        if(!window.confirm("Lägg tillbaka "+catalog[item.type][0]+" i förrådet?"))return;
+        await change(item.type,null,item.id);
+      });
+      layer.appendChild(el);
+    }
+  }
+  function renderStock(){
+    grid.replaceChildren();
+    for(const [type,[name,icon]] of Object.entries(catalog)){
+      const count=Number(stock[type])||0;
+      if(count<=0)continue;
+      const b=document.createElement("button");b.type="button";b.className="east-stock-item";
+      const i=document.createElement("span");i.textContent=icon;b.append(i,document.createTextNode(name+" × "+count));
+      b.disabled=!editable||busy;
+      b.addEventListener("click",()=>{selected=type;panel.hidden=true;stage.classList.add("east-building");button.textContent="✕ Avbryt placering";say("Klicka på sjön för att placera "+name+".");});
+      grid.appendChild(b);
+    }
+    if(!grid.children.length){const p=document.createElement("p");p.textContent="Inga vinterdekorationer i förrådet ännu. Öppna en kalenderlucka!";grid.appendChild(p);}
+  }
+  function cancel(){selected=null;stage.classList.remove("east-building");button.textContent="📦 Parkförråd";}
+  function inside(x,y,poly){
+    let hit=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const [a,b]=poly[i],[c,d]=poly[j];
+      if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;
+    }return hit;
+  }
+  async function change(type,point,removeId){
+    if(busy||!editable||!record)return;
+    const owner=readOwner();
+    if(owner?.studentId!==student||owner.snapshotId!==record.id||!localMatches(owner)){editable=false;say("Parken har ändrats. Gå tillbaka till startkartan och synka först.");renderStock();return;}
+    const nextStock={...stock},nextPlaced=placed.map(x=>({...x}));
+    if(point){if(!(nextStock[type]>0))return;nextStock[type]--;nextPlaced.push({id:crypto.randomUUID(),type,x:point.x,y:point.y});}
+    else{const i=nextPlaced.findIndex(x=>x.id===removeId&&x.type===type);if(i<0)return;nextPlaced.splice(i,1);nextStock[type]=(Number(nextStock[type])||0)+1;}
+    const values={...record.snapshot.values,inventory:{key:inventoryKey,value:JSON.stringify(nextStock)},eastParkItems:{key:eastKey,value:JSON.stringify(nextPlaced)}};
+    const snap={...record.snapshot,clientSavedAt:new Date().toISOString(),values};
+    busy=true;renderStock();say("☁️ Sparar dekorationen …");
+    try{
+      const r=await window.osterAdventClient.rpc("student_append_park_snapshot",{p_snapshot:snap,p_expected_latest_id:record.id});
+      if(r.error||!r.data?.ok||!r.data.id)throw Error(r.error?.message||r.data?.reason||"save failed");
+      // Molnet är sparat först. Lämna lokal park orörd om den ändrats under anropet.
+      if(localMatches(owner)&&readOwner()?.snapshotId===owner.snapshotId){
+        localStorage.setItem(inventoryKey,values.inventory.value);
+        localStorage.setItem(eastKey,values.eastParkItems.value);
+        localStorage.setItem(ownerKey,JSON.stringify({studentId:student,snapshotId:r.data.id,savedValues:values}));
+      }else editable=false;
+      record={id:r.data.id,snapshot:snap};stock=nextStock;placed=nextPlaced;render();cancel();say(point?"✓ Dekorationen är placerad och sparad!":"✓ Dekorationen är tillbaka i förrådet.");
+    }catch(error){console.warn("Öster placering",error);editable=false;cancel();say("Placeringen kunde inte bekräftas. Gå tillbaka till startkartan och synka innan du försöker igen.");}
+    finally{busy=false;renderStock();}
+  }
+  canvas.addEventListener("click",e=>{
+    if(!selected||busy)return;
+    e.stopPropagation();e.preventDefault();
+    const g=window.eastPlacementGeometry,r=canvas.getBoundingClientRect();
+    if(!g||!r.width||!r.height)return;
+    const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    if(!inside(x*g.width,y*g.height,g.lake)){say("Du kan bara placera dekorationer i det upplåsta sjöområdet.");return;}
+    for(const target of canvas.querySelectorAll(".christmas-object")){
+      const rect=target.getBoundingClientRect();
+      if(rect.width&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom){say("Välj en ledig plats på sjön.");return;}
+    }
+    void change(selected,{x:x*100,y:y*100});
+  },true);
+  button.addEventListener("click",async()=>{
+    if(selected){cancel();say("Placeringen avbröts.");return;}
+    panel.hidden=!panel.hidden;if(panel.hidden||busy)return;
+    try{await load();}catch(e){console.warn(e);say("Förrådet kunde inte laddas.");}
+  });
+  close.addEventListener("click",()=>{panel.hidden=true;});
+  window.addEventListener("keydown",e=>{if(e.key==="Escape"){cancel();panel.hidden=true;}});
+  load().catch(e=>console.warn("Öster förråd",e));
+})();
