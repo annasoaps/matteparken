@@ -3959,6 +3959,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     multiplicationProgress: "mzLakeTest0376_multTrainerRewardProgress_v1",
     equationProgress: "mzLakeTest0376_equationTrainerRewardProgress_v1",
     parkItems: "mzLakeTest0376_mattezooParkItems_v1",
+    eastParkItems: "matteparken-east-park-items-v1",
     inventory: "mzLakeTest0376_mattezooInventory_v1",
     rewards: "mzLakeTest0376_mattezooRewards_v1",
     wildlife: "mzLakeTest0376_mattezooWildlife_v1",
@@ -8297,12 +8298,13 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 
   // Navigera först efter att ett eventuellt oplacerat föremål återförts tryggt.
   // Förrådsföremål tas numera inte bort förrän de faktiskt har placerats.
-  document.getElementById("goToOster")?.addEventListener("click",()=>{
+  document.getElementById("goToOster")?.addEventListener("click",async()=>{
     if(placementMode){
       returnUnplacedItem();
       exitPlacementMode();
     }
-    window.location.assign("oster-steg-1-preview.html");
+    const button=document.getElementById("goToOster"); if(button.disabled)return; button.disabled=true;
+    try { if(MZ.cloudParkSync?.prepareEast) await MZ.cloudParkSync.prepareEast(); window.location.assign("oster-steg-1-preview.html"); } finally {button.disabled=false;}
   });
 
   function beginMovingParkItem(item, pointerEvent=null){
