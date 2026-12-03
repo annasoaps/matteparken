@@ -7,13 +7,314 @@
   const button=document.getElementById("eastInventoryButton"), close=document.getElementById("eastInventoryClose");
   const inventoryKey="mzLakeTest0376_mattezooInventory_v1", eastKey="matteparken-east-park-items-v1";
   const ownerKey="matteparken-park-sync-owner-v1";
+  // Samma föremålsdefinitioner som startkartans förråd.
   const catalog={
-    winterSnowman:["Snögubbe","⛄"],winterSnowLantern:["Snölykta","🕯️"],
-    winterGiftStack:["Julklappar","🎁"],winterMiniTree:["Liten julgran","🎄"],
-    winterKickSled:["Spark","🛷"],winterLantern:["Vinterlykta","🏮"],
-    winterStringLights:["Ljusslinga","✨"],winterIceFishing:["Isborr och pimpelhål","🎣"],
-    winterGarland:["Julgirlang","🎀"],winterFireBasket:["Eldkorg","🔥"]
-  };
+  "daisy": [
+    "Prästkrage",
+    "🌼"
+  ],
+  "flowerShrub": [
+    "Buske",
+    "🌿"
+  ],
+  "bench": [
+    "Parkbänk",
+    "🪑"
+  ],
+  "birdbath": [
+    "Fågelbad",
+    "⛲"
+  ],
+  "tulip": [
+    "Tulpan",
+    "🌷"
+  ],
+  "lavender": [
+    "Lavendel",
+    "🪻"
+  ],
+  "sunflower": [
+    "Solros",
+    "🌻"
+  ],
+  "poppy": [
+    "Vallmo",
+    "🌺"
+  ],
+  "cornflower": [
+    "Blåklint",
+    "💠"
+  ],
+  "marigold": [
+    "Ringblomma",
+    "🌼"
+  ],
+  "lantern": [
+    "Parklykta",
+    "🏮"
+  ],
+  "decorRock": [
+    "Mossig sten",
+    "🪨"
+  ],
+  "insectHotel": [
+    "Insektshotell",
+    "🐝"
+  ],
+  "birdhouse": [
+    "Fågelholk",
+    "🪺"
+  ],
+  "flowerPot": [
+    "Blomkruka",
+    "🪴"
+  ],
+  "mushroomBasket": [
+    "Svampkorg",
+    "🧺"
+  ],
+  "birch": [
+    "Björk",
+    "🌳"
+  ],
+  "spruce": [
+    "Gran",
+    "🌲"
+  ],
+  "pine": [
+    "Tall",
+    "🌲"
+  ],
+  "oak": [
+    "Ek",
+    "🌳"
+  ],
+  "fallenLog": [
+    "Fallen stock",
+    "🪵"
+  ],
+  "fern": [
+    "Ormbunke",
+    "🌿"
+  ],
+  "blueberryBush": [
+    "Blåbärsris",
+    "🫐"
+  ],
+  "woodAnemone": [
+    "Vitsippa",
+    "🌼"
+  ],
+  "orchid": [
+    "Skogsorkidé",
+    "🌸"
+  ],
+  "hepatica": [
+    "Blåsippa",
+    "🌸"
+  ],
+  "stump": [
+    "Gammal stubbe",
+    "🪵"
+  ],
+  "mushroomCluster": [
+    "Svampklunga",
+    "🍄"
+  ],
+  "pineconePile": [
+    "Kotthög",
+    "🌰"
+  ],
+  "sunRock": [
+    "Solvarm sten",
+    "🪨"
+  ],
+  "heather": [
+    "Ljung",
+    "🌸"
+  ],
+  "rockThyme": [
+    "Backtimjan",
+    "🌺"
+  ],
+  "mountainShrub": [
+    "Bergsbuske",
+    "🌿"
+  ],
+  "cairn": [
+    "Stenröse",
+    "🪨"
+  ],
+  "cragRock": [
+    "Klippblock",
+    "⛰️"
+  ],
+  "trailMarker": [
+    "Ledmarkering",
+    "🪧"
+  ],
+  "miniJetty": [
+    "Liten brygga",
+    "🛶"
+  ],
+  "cattails": [
+    "Kaveldun",
+    "🌾"
+  ],
+  "reeds": [
+    "Vass",
+    "🌾"
+  ],
+  "waterLily": [
+    "Näckros",
+    "🪷"
+  ],
+  "shoreGrass": [
+    "Strandgräs",
+    "🌱"
+  ],
+  "shoreStones": [
+    "Strandstenar",
+    "🪨"
+  ],
+  "driftwood": [
+    "Drivved",
+    "🪵"
+  ],
+  "fishingChair": [
+    "Fiskestol",
+    "🪑"
+  ],
+  "fishingBucket": [
+    "Fiskehink med spön",
+    "🪣"
+  ],
+  "fishingCooler": [
+    "Kylbox med spön",
+    "🧊"
+  ],
+  "firePit": [
+    "Liten eldstad",
+    "🔥"
+  ],
+  "lakeSign": [
+    "Sjöns skylt",
+    "🪧"
+  ],
+  "autumnPot": [
+    "Höstblomma",
+    "🪴"
+  ],
+  "pumpkins": [
+    "Pumpor",
+    "🎃"
+  ],
+  "pumpkinLantern": [
+    "Pumpalykta",
+    "🎃"
+  ],
+  "leafBasket": [
+    "Lövkorg",
+    "🍂"
+  ],
+  "appleBasket": [
+    "Äppelkorg",
+    "🍎"
+  ],
+  "hayBale": [
+    "Höbal",
+    "🌾"
+  ],
+  "leafPile": [
+    "Lövhög",
+    "🍂"
+  ],
+  "boletes": [
+    "Soppar",
+    "🍄"
+  ],
+  "parasolMushroom": [
+    "Stolt fjällskivling",
+    "🍄"
+  ],
+  "winterSnowman": [
+    "Snögubbe",
+    "⛄"
+  ],
+  "winterSnowLantern": [
+    "Snölykta",
+    "🕯️"
+  ],
+  "winterGiftStack": [
+    "Julklappar",
+    "🎁"
+  ],
+  "winterMiniTree": [
+    "Dekorerad liten gran",
+    "🎄"
+  ],
+  "winterKickSled": [
+    "Spark",
+    "🛷"
+  ],
+  "winterLantern": [
+    "Vinterlykta",
+    "🏮"
+  ],
+  "winterStringLights": [
+    "Ljusslinga mellan stolpar",
+    "✨"
+  ],
+  "winterIceFishing": [
+    "Isborr och pimpelhål",
+    "🎣"
+  ],
+  "winterGarland": [
+    "Julgirlang med rosetter",
+    "🎀"
+  ],
+  "winterFireBasket": [
+    "Liten eldkorg",
+    "🔥"
+  ],
+  "halloweenBats": [
+    "Sovande fladdermöss",
+    "🦇"
+  ],
+  "halloweenGhost": [
+    "Svävande spöke",
+    "👻"
+  ],
+  "halloweenWeb": [
+    "Spindelnät",
+    "🕸️"
+  ],
+  "halloweenCauldron": [
+    "Häxkittel",
+    "🧙"
+  ],
+  "halloweenTrailSign": [
+    "Skylt mot Spökstigen",
+    "🪧"
+  ],
+  "halloweenSkeleton": [
+    "Hängande skelett",
+    "💀"
+  ],
+  "halloweenGravestone": [
+    "Gravsten",
+    "🪦"
+  ],
+  "halloweenCandyBucket": [
+    "Godishink",
+    "🍬"
+  ],
+  "halloweenWoodenGate": [
+    "Happy Halloween-port",
+    "🎃"
+  ]
+};
+  const canPlace=type=>type.startsWith('winter');
   let student=null,record=null,stock={},placed=[],selected=null,busy=false,editable=false,loading=null;
   const say=t=>{status.textContent=t;document.getElementById("detailTitle").textContent=t;};
   const parse=(v,f)=>{try{return JSON.parse(v??"null")??f;}catch{return f;}};
@@ -56,11 +357,14 @@
     if(result.error)throw result.error;
     record=result.data;
     const v=record?.snapshot?.values||{};
-    stock=parse(v.inventory?.value,{});
+    const owner=readOwner();
+    const local=localStorage.getItem(inventoryKey);
+    // Läs samma lokala förråd som startkartan när ägaren är verifierad.
+    // Molnkopian används på andra enheter eller om lokalt ägarskap saknas.
+    stock=owner?.studentId===student&&local!==null?parse(local,{}):parse(v.inventory?.value,{});
     placed=parse(v.eastParkItems?.value,[]);
     if(!Array.isArray(placed))placed=[];
     render();
-    const owner=readOwner();
     editable=Boolean(record&&owner?.studentId===student&&owner.snapshotId===record.id&&localMatches(owner));
     const reason=!record?"Ingen molnsparad park finns ännu.":owner?.studentId!==student?"Parken på denna dator är inte kopplad till ditt elevkonto.":owner.snapshotId!==record.id?"En nyare molnkopia finns.":!localMatches(owner)?"Lokala ändringar är ännu inte sparade.":"";
     say(editable?"Välj en dekoration att placera på sjön.":reason+" Gå tillbaka till startkartan och synka.");
@@ -90,14 +394,15 @@
       if(count<=0)continue;
       const b=document.createElement("button");b.type="button";b.className="east-stock-item";
       const i=document.createElement("span");i.textContent=icon;b.append(i,document.createTextNode(name+" × "+count));
-      b.disabled=!editable||busy;
+      b.disabled=!editable||busy||!canPlace(type);
+      if(!canPlace(type)){b.title="Finns i ditt gemensamma förråd. Placeras tills vidare på startkartan.";b.append(document.createElement("br"),document.createTextNode("Startkartan"));}
       b.addEventListener("click",()=>selectDecoration(type));
       grid.appendChild(b);
     }
-    if(!grid.children.length){const p=document.createElement("p");p.textContent="Inga vinterdekorationer i förrådet ännu. Öppna en kalenderlucka!";grid.appendChild(p);}
+    if(!grid.children.length){const p=document.createElement("p");p.textContent="Förrådet är tomt. Saker visas här först när du äger dem.";grid.appendChild(p);}
   }
   function selectDecoration(type){
-    if(!editable||busy||!catalog[type]||!(Number(stock[type])>0))return false;
+    if(!editable||busy||!catalog[type]||!canPlace(type)||!(Number(stock[type])>0))return false;
     selected=type;panel.hidden=true;stage.classList.add("east-building");
     button.textContent="✕ Avbryt placering";
     say("Klicka på sjön för att placera "+catalog[type][0]+".");
