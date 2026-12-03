@@ -311,6 +311,7 @@
               void window.osterRefreshHeader?.();
               const opened=calendarData.claims.find(x=>x.day===day);
               if(opened)showDoorResult(opened);
+              if(opened&&opened.reward_type!=="cones")await window.eastRefreshInventory?.();
               foot.textContent="Öppnade luckor sparas på ditt elevkonto. Missade luckor kan öppnas i efterhand.";
             }catch(error){foot.textContent="Luckan kunde inte öppnas just nu. Försök igen.";}
             finally{calendarBusy=false;drawCalendar();}
@@ -550,6 +551,6 @@
       fit();
     })();
   </script>
-  <script src="east_placement.js?v=20261203-stock"></script>
+  <script src="east_placement.js?v=20261203-decor"></script>
 </body>
 </html>
