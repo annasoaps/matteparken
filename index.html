@@ -2709,6 +2709,18 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 @media (min-width:761px) and (max-width:980px){
   .game.start-wide-winter{--wide-map-width:min(92vw,calc((max(720px,100dvh) - 122px) * 1794 / 876))}
 }
+
+/* Vinterfönster: separata dekorlager, exakt samma 224px bildyta som huset. */
+.office-winter-window{display:none;position:absolute;left:50%;top:50%;width:224px;height:224px;transform:translate(-50%,-50%);pointer-events:none}
+.park.winter-season .office-winter-window{display:block}
+.house.pixel-office.image-fallback .office-winter-window{display:none}
+.office-window-art{display:block;width:100%;height:100%;overflow:hidden}
+.office-window-snow{animation:officeSnow 4s linear infinite}
+.office-window-snow.slow{animation-duration:6s;animation-delay:-2s}
+@keyframes officeSnow{from{transform:translate(0,-25px)}to{transform:translate(-5px,35px)}}
+.office-window-star{filter:drop-shadow(0 0 4px #ffcd55);animation:officeStar 3.8s ease-in-out infinite}
+@keyframes officeStar{0%,100%{opacity:.83}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.office-window-snow,.office-window-star{animation:none}}
 </style>
 </head>
 <body>
@@ -2935,6 +2947,23 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     <div class="house-wrap pixel-office-wrap">
       <button class="house pixel-office" id="officeBtn" aria-label="Öppna parkkontoret">
         <img src="assets/asset_005_4b6f6b170c798413.png" alt="" aria-hidden="true" decoding="sync" onerror="this.style.display='none';this.parentElement.classList.add('image-fallback')" />
+        <span class="office-winter-window" aria-hidden="true">
+          <svg viewBox="0 0 640 640" class="office-window-art">
+            <defs><clipPath id="officeGlass"><path d="M357 334h17v24h-17z M383 334h17v24h-17z M357 369h17v21h-17z M383 369h17v21h-17z"/></clipPath></defs>
+            <g clip-path="url(#officeGlass)">
+              <path d="M350 330h56v65h-56z" fill="#294967" opacity=".32"/>
+              <g class="office-window-snow">
+                <path d="M358 319h3v3h-3z M369 342h3v3h-3z M390 326h3v3h-3z M398 356h3v3h-3z M359 378h3v3h-3z M385 381h3v3h-3z M370 401h3v3h-3z M398 416h3v3h-3z" fill="#fff9ed"/>
+              </g>
+              <g class="office-window-snow slow" fill="#dbeeff"><path d="M365 330h2v2h-2z M393 340h2v2h-2z M356 350h2v2h-2z M385 365h2v2h-2z M399 382h2v2h-2z M368 390h2v2h-2z"/></g>
+            </g>
+            <g class="office-window-star">
+              <path d="M391 336v5" stroke="#f9dda4" stroke-width="1.5"/>
+              <path d="M391 340l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#ffda75" stroke="#a76b2c" stroke-width=".8"/>
+              <path d="M391 344v6m-3-3h6" stroke="#fff6c1" stroke-width="1"/>
+            </g>
+          </svg>
+        </span>
       </button>
       
     </div>
