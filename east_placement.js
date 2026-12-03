@@ -316,7 +316,8 @@
 };
   const decorations=new Set(["flowerShrub","bench","lantern","birdbath","decorRock","insectHotel","birdhouse","flowerPot","birch","fallenLog","stump","mushroomCluster","pineconePile","sunRock","cairn","cragRock","trailMarker","shoreStones","driftwood","miniJetty","lakeSign","fishingChair","fishingBucket","fishingCooler","firePit","pumpkins","pumpkinLantern","leafBasket","autumnPot","appleBasket","hayBale","leafPile","boletes","parasolMushroom","halloweenBats","halloweenGhost","halloweenWeb","halloweenCauldron","halloweenTrailSign","halloweenSkeleton","halloweenGravestone","halloweenCandyBucket","halloweenWoodenGate","winterSnowman","winterSnowLantern","winterGiftStack","winterMiniTree","winterKickSled","winterLantern","winterStringLights","winterIceFishing","winterGarland","winterFireBasket"]);
   const canPlace=type=>decorations.has(type);
-  let student=null,record=null,stock={},placed=[],selected=null,busy=false,editable=false,loading=null;
+  let student=null,record=null,stock={},placed=[],selected=null,movingId=null,busy=false,editable=false,loading=null;
+  const action=document.getElementById("eastItemAction"), actionText=document.getElementById("eastItemActionText"), ghost=document.getElementById("eastPlacementGhost"), placement=document.getElementById("eastPlacementBanner");
   const say=t=>{status.textContent=t;document.getElementById("detailTitle").textContent=t;};
   const parse=(v,f)=>{try{return JSON.parse(v??"null")??f;}catch{return f;}};
   const readOwner=()=>parse(localStorage.getItem(ownerKey),null);
@@ -414,16 +415,15 @@
   function render(){
     layer.replaceChildren();
     for(const item of placed){
-      if(!catalog[item.type]||!Number.isFinite(item.x)||!Number.isFinite(item.y))continue;
+      if(item.id===movingId||!catalog[item.type]||!Number.isFinite(item.x)||!Number.isFinite(item.y))continue;
       const el=document.createElement("button");el.type="button";el.className="east-decoration";
       el.style.left=item.x+"%";el.style.top=item.y+"%";el.appendChild(visual(item.type,item.id));el.dataset.type=item.type;el.style.zIndex=String(Math.round(item.y*10));
-      el.title=catalog[item.type][0]+" · klicka för att återföra till förrådet";
+      el.title=catalog[item.type][0]+" · klicka för att flytta";
       el.setAttribute("aria-label",el.title);
       el.addEventListener("click",async e=>{
         e.stopPropagation();
         if(!editable||busy||selected)return;
-        if(!window.confirm("Lägg tillbaka "+catalog[item.type][0]+" i förrådet?"))return;
-        await change(item.type,null,item.id);
+        beginPlacement(item.type,item,e);
       });
       layer.appendChild(el);
     }
@@ -433,23 +433,57 @@
     for(const [type,[name,icon]] of Object.entries(catalog)){
       const count=Number(stock[type])||0;
       if(count<=0)continue;
-      const b=document.createElement("button");b.type="button";b.className="east-stock-item";
-      const i=document.createElement("span");i.className="east-stock-visual";i.appendChild(visual(type));b.append(i,document.createTextNode(name+" × "+count));
+      const row=document.createElement("div");row.className="east-storage-row";
+      const info=document.createElement("div");info.className="east-storage-item";
+      const i=document.createElement("span");i.className="east-storage-icon";i.appendChild(visual(type));
+      const words=document.createElement("div"),title=document.createElement("strong"),qty=document.createElement("span");
+      title.textContent=name;qty.className="east-muted";qty.textContent=count+" i förrådet";
+      words.append(title,document.createElement("br"),qty);info.append(i,words);
+      const b=document.createElement("button");b.type="button";b.className="east-secondary";b.textContent=canPlace(type)?"Placera ("+count+")":"Startkartan";
       b.disabled=!editable||busy||!canPlace(type);
-      if(!canPlace(type)){b.title="Finns i ditt gemensamma förråd. Placeras tills vidare på startkartan.";b.append(document.createElement("br"),document.createTextNode("Startkartan"));}
-      b.addEventListener("click",()=>selectDecoration(type));
-      grid.appendChild(b);
+      b.addEventListener("click",e=>selectDecoration(type,e));
+      row.append(info,b);grid.appendChild(row);
     }
     if(!grid.children.length){const p=document.createElement("p");p.textContent="Förrådet är tomt. Saker visas här först när du äger dem.";grid.appendChild(p);}
   }
-  function selectDecoration(type){
+  function selectDecoration(type,event){
     if(!editable||busy||!catalog[type]||!canPlace(type)||!(Number(stock[type])>0))return false;
-    selected=type;panel.hidden=true;stage.classList.add("east-building");
-    button.textContent="✕ Avbryt placering";
-    say("Klicka på sjön för att placera "+catalog[type][0]+".");
-    return true;
+    beginPlacement(type,null,event);return true;
   }
-  function cancel(){selected=null;stage.classList.remove("east-building");button.textContent="📦 Parkförråd";}
+  function beginPlacement(type,item,event){
+    selected=type;movingId=item?.id||null;panel.hidden=true;stage.classList.add("east-building");
+    ghost.replaceChildren(visual(type,movingId));ghost.dataset.type=type;
+    ghost.hidden=true;placement.hidden=!!item;action.hidden=!item;
+    document.getElementById("eastPlacementText").textContent="Placera "+catalog[type][0]+" på sjön.";
+    actionText.textContent="Flyttar "+catalog[type][0]+". Klicka på en ny plats.";
+    button.textContent="✕ Avbryt placering";
+    render();if(event)moveGhost(event);
+    say("Klicka på sjön för att "+(item?"flytta ":"placera ")+catalog[type][0]+".");
+  }
+  function pointAt(e){
+    const g=window.eastPlacementGeometry,r=canvas.getBoundingClientRect();
+    if(!g||!r.width||!r.height)return null;
+    const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    const blocked=[...canvas.querySelectorAll(".christmas-object")].some(target=>{
+      const q=target.getBoundingClientRect();return q.width&&e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom;
+    });
+    return {x:x*100,y:y*100,valid:!blocked&&inside(x*g.width,y*g.height,g.lake)};
+  }
+  function moveGhost(e){
+    if(!selected||busy)return;
+    const p=pointAt(e);if(!p)return;
+    ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";
+    ghost.hidden=false;ghost.classList.toggle("invalid",!p.valid);
+  }
+  function cancel(){
+    selected=null;movingId=null;ghost.hidden=true;placement.hidden=true;action.hidden=true;
+    stage.classList.remove("east-building");button.textContent="📦 Parkförråd";render();
+  }
+  function abort(){if(busy)return;cancel();say("Placeringen avbröts.");}
+  window.addEventListener("pointermove",moveGhost);
+  document.getElementById("eastCancelPlacement").addEventListener("click",abort);
+  document.getElementById("eastCancelAction").addEventListener("click",abort);
+  document.getElementById("eastReturnItem").addEventListener("click",()=>{if(movingId&&selected&&!busy)void change(selected,null,movingId);});
   function inside(x,y,poly){
     let hit=false;
     for(let i=0,j=poly.length-1;i<poly.length;j=i++){
@@ -460,9 +494,10 @@
   async function change(type,point,removeId){
     if(busy||!editable||!record)return;
     const owner=readOwner();
-    if(owner?.studentId!==student||owner.snapshotId!==record.id||!localMatches(owner)){editable=false;say("Parken har ändrats. Gå tillbaka till startkartan och synka först.");renderStock();return;}
+    if(owner?.studentId!==student||owner.snapshotId!==record.id||!localMatches(owner)){editable=false;cancel();say("Parken har ändrats. Gå tillbaka till startkartan och synka först.");renderStock();return;}
     const nextStock={...parse(record.snapshot.values.inventory?.value,{})},nextPlaced=placed.map(x=>({...x}));
-    if(point){if(!canPlace(type)||!(nextStock[type]>0))return;nextStock[type]--;nextPlaced.push({id:globalThis.crypto?.randomUUID?.()||("east-"+Date.now()+"-"+Math.random().toString(36).slice(2)),type,x:point.x,y:point.y});}
+    if(point&&removeId){const item=nextPlaced.find(x=>x.id===removeId&&x.type===type);if(!item)return;item.x=point.x;item.y=point.y;}
+    else if(point){if(!canPlace(type)||!(nextStock[type]>0))return;nextStock[type]--;nextPlaced.push({id:globalThis.crypto?.randomUUID?.()||("east-"+Date.now()+"-"+Math.random().toString(36).slice(2)),type,x:point.x,y:point.y});}
     else{const i=nextPlaced.findIndex(x=>x.id===removeId&&x.type===type);if(i<0)return;nextPlaced.splice(i,1);nextStock[type]=(Number(nextStock[type])||0)+1;}
     const values={...record.snapshot.values,inventory:{key:inventoryKey,value:JSON.stringify(nextStock)},eastParkItems:{key:eastKey,value:JSON.stringify(nextPlaced)}};
     const snap={...record.snapshot,clientSavedAt:new Date().toISOString(),values};
@@ -491,15 +526,15 @@
       const rect=target.getBoundingClientRect();
       if(rect.width&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom){say("Välj en ledig plats på sjön.");return;}
     }
-    void change(selected,{x:x*100,y:y*100});
+    void change(selected,{x:x*100,y:y*100},movingId);
   },true);
   button.addEventListener("click",async()=>{
-    if(selected){cancel();say("Placeringen avbröts.");return;}
+    if(selected){abort();return;}
     panel.hidden=!panel.hidden;if(panel.hidden||busy)return;
     try{await load();}catch(e){console.warn(e);say("Förrådet kunde inte laddas.");}
   });
   close.addEventListener("click",()=>{panel.hidden=true;});
-  window.addEventListener("keydown",e=>{if(e.key==="Escape"){cancel();panel.hidden=true;}});
+  window.addEventListener("keydown",e=>{if(e.key==="Escape"&&!busy){cancel();panel.hidden=true;}});
   load().then(()=>{
     const url=new URL(location.href),type=url.searchParams.get("place");
     if(!type)return;
