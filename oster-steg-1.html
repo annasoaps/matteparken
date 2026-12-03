@@ -208,6 +208,28 @@
 #calendarResultMessage{font-size:16px;line-height:1.5;margin:10px 0 18px}
 #calendarRewardClose{border:3px solid #486149;border-radius:10px;padding:10px 26px;background:#64865e;color:#fff;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #40533b}
 #calendarRewardClose:focus-visible{outline:3px solid #e6b849;outline-offset:3px}
+
+#eastInventoryPanel{position:absolute;inset:0;width:auto;max-height:none;display:grid;place-items:center;padding:20px;background:#222f256b;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+.east-storage-modal{width:min(720px,96%);max-height:90%;overflow:auto;background:#fff9e7;border:5px solid #586b4f;border-radius:18px;box-shadow:0 16px 0 #2c382b38;padding:24px;position:relative;box-sizing:border-box}
+.east-storage-modal h2{margin:0 42px 12px 0;font-size:28px}
+#eastInventoryClose{position:absolute;right:13px;top:12px;width:36px;height:36px;border:0;border-radius:50%;background:#eadfbf;font-weight:900;font-size:20px}
+.east-storage-box{margin-top:14px;padding:14px;border:3px solid #8e9b72;border-radius:12px;background:#fffaf0}
+#eastInventoryItems{display:block}
+.east-storage-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.east-storage-row+.east-storage-row{margin-top:10px;padding-top:10px;border-top:1px dashed #c9c9b8}
+.east-storage-item{display:flex;align-items:center;gap:10px}
+.east-storage-icon{font-size:34px;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+.east-storage-icon .east-item-sprite{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+.east-muted{color:#657064;font-size:14px}
+.east-secondary,.east-danger{border:3px solid #78866a;border-radius:10px;background:#fff9e7;padding:9px 13px;color:#354d3c;cursor:pointer;font-weight:800}
+.east-secondary:disabled{opacity:.5;cursor:default}
+.east-danger{border-color:#9a4c43;background:#fff3e9;color:#7e302b}
+.east-inventory-note{margin-top:10px;padding:10px;border-radius:10px;background:#f0efdd;border:2px solid #b8b99d}
+.east-action-bar{position:absolute;left:50%;bottom:75px;transform:translateX(-50%);z-index:35;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;max-width:92%;padding:10px 13px;border:3px solid #6f805f;border-radius:12px;background:#fff7d8;box-shadow:0 4px 0 #37463240;font-weight:900}
+#eastPlacementBanner{top:72px;bottom:auto}
+#eastPlacementGhost{position:fixed;z-index:1000;pointer-events:none;opacity:.92}
+#eastPlacementGhost.invalid{opacity:.45;filter:drop-shadow(0 0 4px #b33)}
+#eastPlacementGhost[hidden],.east-action-bar[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -239,7 +261,10 @@
       </div>
     </div>
     <button id="eastInventoryButton" type="button" aria-label="Öppna parkförrådet">📦 Parkförråd</button>
-    <div id="eastInventoryPanel" hidden role="dialog" aria-label="Parkförråd"><div class="east-stock-title"><strong>📦 Parkförråd</strong><button id="eastInventoryClose" type="button" aria-label="Stäng">✕</button></div><p id="eastInventoryStatus" role="status"></p><div id="eastInventoryItems"></div></div>
+    <div id="eastInventoryPanel" hidden><section class="east-storage-modal" role="dialog" aria-modal="true" aria-labelledby="eastStorageTitle"><button id="eastInventoryClose" type="button" aria-label="Stäng">×</button><h2 id="eastStorageTitle">🏡 Parkförrådet</h2><p>Här ligger dekorationer och andra saker du äger men inte har ute i parken just nu.</p><p id="eastInventoryStatus" role="status"></p><div class="east-storage-box"><div id="eastInventoryItems"></div></div><div class="east-inventory-note"><strong>🌿 Så fungerar det:</strong> Dekorationer kan flyttas direkt på kartan eller läggas i förrådet och placeras ut igen utan ny kostnad.</div></section></div>
+    <div id="eastPlacementBanner" class="east-action-bar" hidden><span id="eastPlacementText"></span><button class="east-secondary" id="eastCancelPlacement">Avbryt</button></div>
+    <div id="eastItemAction" class="east-action-bar" hidden><span id="eastItemActionText"></span><button id="eastReturnItem" class="east-danger">Lägg i förrådet</button><button id="eastCancelAction" class="east-secondary">Avbryt</button></div>
+    <div id="eastPlacementGhost" class="east-decoration" hidden aria-hidden="true"></div>
     <footer class="messagebar"><span id="detailTitle">💬 Välkommen till Öster steg 1!</span><span class="hint" id="detailDescription">Besök julmarknaden eller öppna adventskalendern.</span><span id="detailStatus" hidden></span></footer>
     <div id="christmasDialog" class="christmas-dialog" role="dialog" aria-modal="true" aria-labelledby="christmasDialogTitle" aria-hidden="true">
       <div class="dialog-card" id="christmasDialogCard">
@@ -601,6 +626,6 @@
       fit();
     })();
   </script>
-  <script src="east_placement.js?v=20261203-sprites"></script>
+  <script src="east_placement.js?v=20261203-storage"></script>
 </body>
 </html>
