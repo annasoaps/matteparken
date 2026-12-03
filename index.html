@@ -15,6 +15,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Matteparken – v0.5.11 Kottar + redeem codes</title>
+<script>
+(() => {
+  const month=new Date().getMonth();
+  if(month>=10||month<=2){
+    document.documentElement.classList.add("start-winter-season");
+    const preload=document.createElement("link");
+    preload.rel="preload";preload.as="image";preload.href="assets/startkarta-vinter-bred.webp";
+    preload.media="(min-width:761px)";document.head.appendChild(preload);
+  }
+})();
+</script>
 
 <!-- ================================================================
      LÄRARINSTÄLLNINGAR – OBLIGATORISK VECKOTRÄNING
@@ -463,7 +474,7 @@ window.MATTEZOO_TEACHER_PLAN = {
   .disabled{opacity:.45;pointer-events:none}
 
 
-  .build-zone{position:absolute;left:4.5%;bottom:5%;width:39%;height:36%;z-index:4;border:3px dashed transparent;border-radius:18px;transition:.15s}
+  .build-zone{position:absolute;left:4.5%;bottom:5%;width:39%;height:36%;z-index:4;border:3px dashed transparent;border-radius:18px;transition:background-color .15s,border-color .15s}
   .build-zone.active{background:rgba(255,255,225,.22);border-color:rgba(255,250,210,.9);cursor:crosshair}
   .placement-banner{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:15;display:none;align-items:center;gap:10px;padding:9px 13px;border:3px solid #6f805f;border-radius:12px;background:#fff7d8;box-shadow:0 4px 0 rgba(70,85,65,.25);font-weight:900}
   .placement-banner.open{display:flex}
@@ -2747,6 +2758,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   </defs>
 </svg>
 <main class="game" aria-label="Matteparken">
+  <script>if(document.documentElement.classList.contains("start-winter-season"))document.currentScript.parentElement.classList.add("start-wide-winter");</script>
   <div id="teacherTestBadge" class="teacher-test-badge hidden" role="status">
     <strong>🧪 TESTLÄGE</strong>
     <button id="exitTeacherTestMode" type="button">Stäng</button>
@@ -2759,6 +2771,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   </header>
 
   <section class="park">
+    <script>if(document.documentElement.classList.contains("start-winter-season"))document.currentScript.parentElement.classList.add("winter-season");</script>
     <img class="park-background" src="assets/asset_004_67f3dcefe27d25d0.webp" alt="" aria-hidden="true" />
 
 
@@ -14217,9 +14230,9 @@ if(winter && park){
     image.addEventListener("error",fallback,{once:true});
     image.setAttribute("src","assets/startkarta-winter-illustrated.avif");
     park.classList.add("winter-image-ready");
-    // Visa endast den nya bakgrunden när bildfilen verkligen har laddats.
+    // Spelplanens bredd bestäms innan första renderingen, aldrig vid bildens load-event.
     const wide=new Image();
-    wide.onload=()=>{park.closest(".game")?.classList.add("start-wide-winter");window.Mattezoo?.park?.renderParkItems?.();};
+    wide.onerror=()=>{park.closest(".game")?.classList.remove("start-wide-winter");window.Mattezoo?.park?.renderParkItems?.();};
     window.matchMedia("(min-width:761px)").addEventListener("change",()=>window.Mattezoo?.park?.renderParkItems?.());
     wide.src="assets/startkarta-vinter-bred.webp";
   }
