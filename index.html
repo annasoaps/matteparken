@@ -2721,17 +2721,16 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   .game.start-wide-winter{--wide-map-width:min(92vw,calc((max(720px,100dvh) - 122px) * 1794 / 876))}
 }
 
-/* Vinterfönster: separata dekorlager, exakt samma 224px bildyta som huset. */
-.office-winter-window{display:none;position:absolute;left:50%;top:50%;width:224px;height:224px;transform:translate(-50%,-50%);pointer-events:none}
-.park.winter-season .office-winter-window{display:block}
-.house.pixel-office.image-fallback .office-winter-window{display:none}
-.office-window-art{display:block;width:100%;height:100%;overflow:hidden}
-.office-window-snow{animation:officeSnow 4s linear infinite}
-.office-window-snow.slow{animation-duration:6s;animation-delay:-2s}
-@keyframes officeSnow{from{transform:translate(0,-25px)}to{transform:translate(-5px,35px)}}
-.office-window-star{filter:drop-shadow(0 0 4px #ffcd55);animation:officeStar 3.8s ease-in-out infinite}
-@keyframes officeStar{0%,100%{opacity:.83}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.office-window-snow,.office-window-star{animation:none}}
+
+/* Vinterutsikt i parkkontorets interiör, ovanpå de befintliga glasrutorna. */
+.office-interior-winter{display:none;position:absolute;inset:0;pointer-events:none;z-index:2}
+.start-winter-season .office-interior-winter{display:block}
+.office-interior-winter svg{display:block;width:100%;height:100%}
+.office-interior-snow{animation:officeInteriorSnow 7s linear infinite}
+.office-interior-snow.slow{animation-duration:11s;animation-delay:-5s}
+@keyframes officeInteriorSnow{from{transform:translate(6px,-75px)}to{transform:translate(-9px,75px)}}
+.office-interior-star{filter:drop-shadow(0 0 7px #ffbd42)}
+@media(prefers-reduced-motion:reduce){.office-interior-snow{animation:none}}
 </style>
 </head>
 <body>
@@ -2960,23 +2959,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     <div class="house-wrap pixel-office-wrap">
       <button class="house pixel-office" id="officeBtn" aria-label="Öppna parkkontoret">
         <img src="assets/asset_005_4b6f6b170c798413.png" alt="" aria-hidden="true" decoding="sync" onerror="this.style.display='none';this.parentElement.classList.add('image-fallback')" />
-        <span class="office-winter-window" aria-hidden="true">
-          <svg viewBox="0 0 640 640" class="office-window-art">
-            <defs><clipPath id="officeGlass"><path d="M357 334h17v24h-17z M383 334h17v24h-17z M357 369h17v21h-17z M383 369h17v21h-17z"/></clipPath></defs>
-            <g clip-path="url(#officeGlass)">
-              <path d="M350 330h56v65h-56z" fill="#294967" opacity=".32"/>
-              <g class="office-window-snow">
-                <path d="M358 319h3v3h-3z M369 342h3v3h-3z M390 326h3v3h-3z M398 356h3v3h-3z M359 378h3v3h-3z M385 381h3v3h-3z M370 401h3v3h-3z M398 416h3v3h-3z" fill="#fff9ed"/>
-              </g>
-              <g class="office-window-snow slow" fill="#dbeeff"><path d="M365 330h2v2h-2z M393 340h2v2h-2z M356 350h2v2h-2z M385 365h2v2h-2z M399 382h2v2h-2z M368 390h2v2h-2z"/></g>
-            </g>
-            <g class="office-window-star">
-              <path d="M391 336v5" stroke="#f9dda4" stroke-width="1.5"/>
-              <path d="M391 340l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#ffda75" stroke="#a76b2c" stroke-width=".8"/>
-              <path d="M391 344v6m-3-3h6" stroke="#fff6c1" stroke-width="1"/>
-            </g>
-          </svg>
-        </span>
+
       </button>
       
     </div>
@@ -3039,7 +3022,18 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
           </div>
         </div>
 
-        <div class="office-room pixel-art-mode" aria-label="Parkkontorets interiör"><div class="office-ready-mail-art" aria-hidden="true"></div>
+        <div class="office-room pixel-art-mode" aria-label="Parkkontorets interiör">
+<div class="office-interior-winter" aria-hidden="true"><svg viewBox="0 0 1672 941" preserveAspectRatio="none">
+<defs><clipPath id="officeInteriorGlass"><path d="M388 52H420V86H388Z M430 52H461V86H430Z M388 95H420V137H388Z M430 95H461V137H430Z M388 146H420V193H388Z M430 146H461V193H430Z M7 178L15 169V204L7 212Z M23 161L31 152V188L23 196Z M7 220L15 212V246L7 254Z M23 204L31 196V230L23 238Z M7 262L15 254V287L7 295Z M23 246L31 238V271L23 279Z"/></clipPath></defs>
+<g clip-path="url(#officeInteriorGlass)">
+<rect x="0" y="0" width="480" height="320" fill="#c5deee" opacity=".23"/>
+<g fill="#f3f8ff" opacity=".78"><path d="M384 129l15-11 13 9 10-12 13 14 12-10 18 12v9h-81z M384 184l14-10 12 9 16-14 16 11 11-7 12 10v12h-81z"/></g>
+<g class="office-interior-snow" fill="#fff"><circle cx="385" cy="-25" r="2.8" opacity="0.95"/><circle cx="414" cy="12" r="1.6" opacity="0.76"/><circle cx="443" cy="49" r="1.6" opacity="0.76"/><circle cx="392" cy="86" r="2.8" opacity="0.95"/><circle cx="421" cy="123" r="1.6" opacity="0.76"/><circle cx="450" cy="160" r="1.6" opacity="0.76"/><circle cx="399" cy="197" r="2.8" opacity="0.95"/><circle cx="428" cy="234" r="1.6" opacity="0.76"/><circle cx="457" cy="271" r="1.6" opacity="0.76"/><circle cx="406" cy="8" r="2.8" opacity="0.95"/><circle cx="435" cy="45" r="1.6" opacity="0.76"/><circle cx="464" cy="82" r="1.6" opacity="0.76"/><circle cx="413" cy="119" r="2.8" opacity="0.95"/><circle cx="442" cy="156" r="1.6" opacity="0.76"/><circle cx="391" cy="193" r="1.6" opacity="0.76"/><circle cx="420" cy="230" r="2.8" opacity="0.95"/><circle cx="449" cy="267" r="1.6" opacity="0.76"/><circle cx="398" cy="4" r="1.6" opacity="0.76"/><circle cx="427" cy="41" r="2.8" opacity="0.95"/><circle cx="456" cy="78" r="1.6" opacity="0.76"/><circle cx="405" cy="115" r="1.6" opacity="0.76"/><circle cx="434" cy="152" r="2.8" opacity="0.95"/><circle cx="463" cy="189" r="1.6" opacity="0.76"/><circle cx="412" cy="226" r="1.6" opacity="0.76"/><circle cx="441" cy="263" r="2.8" opacity="0.95"/><circle cx="390" cy="0" r="1.6" opacity="0.76"/><circle cx="419" cy="37" r="1.6" opacity="0.76"/><circle cx="448" cy="74" r="2.8" opacity="0.95"/><circle cx="397" cy="111" r="1.6" opacity="0.76"/><circle cx="426" cy="148" r="1.6" opacity="0.76"/><circle cx="455" cy="185" r="2.8" opacity="0.95"/><circle cx="404" cy="222" r="1.6" opacity="0.76"/><circle cx="433" cy="259" r="1.6" opacity="0.76"/><circle cx="462" cy="-4" r="2.8" opacity="0.95"/><circle cx="411" cy="33" r="1.6" opacity="0.76"/><circle cx="440" cy="70" r="1.6" opacity="0.76"/><circle cx="389" cy="107" r="2.8" opacity="0.95"/><circle cx="418" cy="144" r="1.6" opacity="0.76"/><circle cx="447" cy="181" r="1.6" opacity="0.76"/><circle cx="396" cy="218" r="2.8" opacity="0.95"/><circle cx="425" cy="255" r="1.6" opacity="0.76"/><circle cx="454" cy="-8" r="1.6" opacity="0.76"/></g>
+<g class="office-interior-snow slow" fill="#fff" transform="translate(-5 0)"><circle cx="385" cy="-25" r="2.8" opacity="0.95"/><circle cx="414" cy="12" r="1.6" opacity="0.76"/><circle cx="443" cy="49" r="1.6" opacity="0.76"/><circle cx="392" cy="86" r="2.8" opacity="0.95"/><circle cx="421" cy="123" r="1.6" opacity="0.76"/><circle cx="450" cy="160" r="1.6" opacity="0.76"/><circle cx="399" cy="197" r="2.8" opacity="0.95"/><circle cx="428" cy="234" r="1.6" opacity="0.76"/><circle cx="457" cy="271" r="1.6" opacity="0.76"/><circle cx="406" cy="8" r="2.8" opacity="0.95"/><circle cx="435" cy="45" r="1.6" opacity="0.76"/><circle cx="464" cy="82" r="1.6" opacity="0.76"/><circle cx="413" cy="119" r="2.8" opacity="0.95"/><circle cx="442" cy="156" r="1.6" opacity="0.76"/><circle cx="391" cy="193" r="1.6" opacity="0.76"/><circle cx="420" cy="230" r="2.8" opacity="0.95"/><circle cx="449" cy="267" r="1.6" opacity="0.76"/><circle cx="398" cy="4" r="1.6" opacity="0.76"/><circle cx="427" cy="41" r="2.8" opacity="0.95"/><circle cx="456" cy="78" r="1.6" opacity="0.76"/><circle cx="405" cy="115" r="1.6" opacity="0.76"/><circle cx="434" cy="152" r="2.8" opacity="0.95"/><circle cx="463" cy="189" r="1.6" opacity="0.76"/><circle cx="412" cy="226" r="1.6" opacity="0.76"/><circle cx="441" cy="263" r="2.8" opacity="0.95"/><circle cx="390" cy="0" r="1.6" opacity="0.76"/><circle cx="419" cy="37" r="1.6" opacity="0.76"/><circle cx="448" cy="74" r="2.8" opacity="0.95"/><circle cx="397" cy="111" r="1.6" opacity="0.76"/><circle cx="426" cy="148" r="1.6" opacity="0.76"/><circle cx="455" cy="185" r="2.8" opacity="0.95"/><circle cx="404" cy="222" r="1.6" opacity="0.76"/><circle cx="433" cy="259" r="1.6" opacity="0.76"/><circle cx="462" cy="-4" r="2.8" opacity="0.95"/><circle cx="411" cy="33" r="1.6" opacity="0.76"/><circle cx="440" cy="70" r="1.6" opacity="0.76"/><circle cx="389" cy="107" r="2.8" opacity="0.95"/><circle cx="418" cy="144" r="1.6" opacity="0.76"/><circle cx="447" cy="181" r="1.6" opacity="0.76"/><circle cx="396" cy="218" r="2.8" opacity="0.95"/><circle cx="425" cy="255" r="1.6" opacity="0.76"/><circle cx="454" cy="-8" r="1.6" opacity="0.76"/></g>
+<g class="office-interior-snow" fill="#fff"><circle cx="5" cy="95" r="2"/><circle cx="18" cy="126" r="2"/><circle cx="31" cy="157" r="2"/><circle cx="16" cy="188" r="2"/><circle cx="29" cy="219" r="2"/><circle cx="14" cy="250" r="2"/><circle cx="27" cy="281" r="2"/><circle cx="12" cy="312" r="2"/><circle cx="25" cy="343" r="2"/><circle cx="10" cy="374" r="2"/><circle cx="23" cy="125" r="2"/><circle cx="8" cy="156" r="2"/><circle cx="21" cy="187" r="2"/><circle cx="6" cy="218" r="2"/><circle cx="19" cy="249" r="2"/><circle cx="32" cy="280" r="2"/><circle cx="17" cy="311" r="2"/><circle cx="30" cy="342" r="2"/><circle cx="15" cy="373" r="2"/><circle cx="28" cy="124" r="2"/></g>
+</g>
+<g class="office-interior-star"><path d="M444 42v38" stroke="#e9c78e" stroke-width="1.8"/><path d="M444 71l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z" fill="#ffc85b" stroke="#a5682b" stroke-width="2"/><path d="M444 78v23m-10-13 20 8m-20 0 20-8" stroke="#fff1b0" stroke-width="2"/></g>
+</svg></div><div class="office-ready-mail-art" aria-hidden="true"></div>
 <button class="office-fixture" id="officeExit" type="button" data-close="officeModal" aria-label="Tillbaka till parken" title="Tillbaka till parken"></button>
           <button class="office-fixture office-game-shelf" id="officeGameShelfBtn" type="button" aria-controls="gameShelfDrawer" aria-expanded="false">
             <span class="fixture-sign">Spelhyllan</span>
