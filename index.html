@@ -2694,6 +2694,14 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     background:transparent;
   }
   .game.start-wide-winter > .park .park-background{opacity:0}
+  /* Förläng de västra habitaten över den nya skogen. Den gamla
+     koordinatytan bevaras matematiskt i place/render-funktionerna. */
+  .game.start-wide-winter > .park{overflow:visible}
+  .game.start-wide-winter > .park .northwest-zone,
+  .game.start-wide-winter > .park .southwest-zone{
+    left:calc(-.172 / .828 * 100%);width:calc(50% + .172 / .828 * 100%);
+  }
+
 }
 @media (min-width:761px) and (max-width:980px){
   .game.start-wide-winter{--wide-map-width:min(92vw,calc((max(720px,100dvh) - 122px) * 1794 / 876))}
@@ -8175,6 +8183,13 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     return ghost;
   }
 
+  // Legacy x=0..100 refers to the original western zone. The added
+  // forest uses negative x; existing objects retain their saved coordinates.
+  const westZone=id=>id==="southwest"||id==="northwest";
+  const wideWest=id=>westZone(id)&&$(".game")?.classList.contains("start-wide-winter")&&window.matchMedia("(min-width:761px)").matches;
+  const westExtra=(.172/.828+.045)/.455*100;
+  const displayZoneX=(id,x)=>wideWest(id)?(Number(x)+westExtra)/(100+westExtra)*100:westZone(id)?Math.max(3,Number(x)):Number(x);
+  const savedZoneX=(id,x)=>wideWest(id)?Number(x)*(100+westExtra)/100-westExtra:Number(x);
   function zoneAtPoint(clientX,clientY){
     return unlockedZoneIds().filter((zoneId)=>placementMode !== "mushroomBasket" || zoneId === "northwest").find((zoneId)=>{
       const zone=zoneElement(zoneId); if(!zone) return false;
@@ -8198,7 +8213,8 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     const r=park.getBoundingClientRect();
     // Mobilpilot: kompensera för zoomning när ett föremål flyttas.
     const factor=r.width / park.offsetWidth || 1;
-    const x=Math.max(0,Math.min(park.offsetWidth,(point.clientX-r.left)/factor));
+    const minX=wideWest("southwest")?-park.offsetWidth*.172/.828:0;
+    const x=Math.max(minX,Math.min(park.offsetWidth,(point.clientX-r.left)/factor));
     const y=Math.max(0,Math.min(park.offsetHeight,(point.clientY-r.top)/factor));
     placementGhost.style.left=`${x}px`;
     placementGhost.style.top=`${y}px`;
@@ -8210,7 +8226,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     const zone=zoneElement(item.zone || "southwest"), park=$(".park");
     if(!zone || !park) return;
     const zr=zone.getBoundingClientRect(), pr=park.getBoundingClientRect();
-    const clientX=zr.left + (Number(item.x)||50)/100*zr.width;
+    const clientX=zr.left + displayZoneX(item.zone||"southwest",Number.isFinite(Number(item.x))?Number(item.x):50)/100*zr.width;
     const clientY=zr.top + (Number(item.y)||50)/100*zr.height;
     positionPlacementGhost(clientX,clientY);
   }
@@ -8971,7 +8987,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
         node.classList.add("emoji-animal");
         node.textContent=visitor.icon;
       }
-      node.style.left=`${visitor.x}%`;
+      node.style.left=`${displayZoneX(visitor.zone||"southwest",visitor.x)}%`;
       node.style.top=`${visitor.y}%`;
       zone.appendChild(node);
       if(visitor.species === "owl") startOwlAnimation(node.querySelector(".owl-animation"));
@@ -9026,7 +9042,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       }
       if(item.id === selectedParkItemId) button.classList.add("selected");
       button.type = "button";
-      button.style.left = `${item.x}%`;
+      button.style.left = `${displayZoneX(item.zone||"southwest",item.x)}%`;
       button.style.top = `${item.y}%`;
       button.title = isEquipment(item.type)
         ? `Klicka för att välja ${equipmentMeta[item.type]?.name || "dekorationen"}`
@@ -9114,7 +9130,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     // signs etc. are allowed to extend outside the dashed build zone visually.
     const baseMarginX = 3;
     const baseMarginY = 3;
-    const nextX = Number(Math.max(baseMarginX, Math.min(100-baseMarginX, rawX)).toFixed(2));
+    const nextX = Number(savedZoneX(zoneId,Math.max(baseMarginX, Math.min(100-baseMarginX, rawX))).toFixed(2));
     const nextY = Number(Math.max(baseMarginY, Math.min(100-baseMarginY, rawY)).toFixed(2));
 
     if(placementSource === "move" && movingParkItemId){
@@ -14171,7 +14187,8 @@ if(winter && park){
     park.classList.add("winter-image-ready");
     // Visa endast den nya bakgrunden när bildfilen verkligen har laddats.
     const wide=new Image();
-    wide.onload=()=>park.closest(".game")?.classList.add("start-wide-winter");
+    wide.onload=()=>{park.closest(".game")?.classList.add("start-wide-winter");window.Mattezoo?.park?.renderParkItems?.();};
+    window.matchMedia("(min-width:761px)").addEventListener("change",()=>window.Mattezoo?.park?.renderParkItems?.());
     wide.src="assets/startkarta-vinter-bred.webp";
   }
 }
