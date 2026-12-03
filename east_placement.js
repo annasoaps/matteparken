@@ -314,7 +314,8 @@
     "🎃"
   ]
 };
-  const canPlace=type=>type.startsWith('winter');
+  const decorations=new Set(["flowerShrub","bench","lantern","birdbath","decorRock","insectHotel","birdhouse","flowerPot","birch","fallenLog","stump","mushroomCluster","pineconePile","sunRock","cairn","cragRock","trailMarker","shoreStones","driftwood","miniJetty","lakeSign","fishingChair","fishingBucket","fishingCooler","firePit","pumpkins","pumpkinLantern","leafBasket","autumnPot","appleBasket","hayBale","leafPile","boletes","parasolMushroom","halloweenBats","halloweenGhost","halloweenWeb","halloweenCauldron","halloweenTrailSign","halloweenSkeleton","halloweenGravestone","halloweenCandyBucket","halloweenWoodenGate","winterSnowman","winterSnowLantern","winterGiftStack","winterMiniTree","winterKickSled","winterLantern","winterStringLights","winterIceFishing","winterGarland","winterFireBasket"]);
+  const canPlace=type=>decorations.has(type);
   let student=null,record=null,stock={},placed=[],selected=null,busy=false,editable=false,loading=null;
   const say=t=>{status.textContent=t;document.getElementById("detailTitle").textContent=t;};
   const parse=(v,f)=>{try{return JSON.parse(v??"null")??f;}catch{return f;}};
@@ -356,6 +357,7 @@
     const result=await client.from("student_park_snapshots").select("id,snapshot").eq("student_id",student).order("saved_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle();
     if(result.error)throw result.error;
     record=result.data;
+    await deliverPending(client);
     const v=record?.snapshot?.values||{};
     const owner=readOwner();
     const local=localStorage.getItem(inventoryKey);
@@ -370,6 +372,28 @@
     say(editable?"Välj en dekoration att placera på sjön.":reason+" Gå tillbaka till startkartan och synka.");
     renderStock();
   }
+  // Samma atomiska utdelnings-RPC som startkartan. Ingen separat gåvolista.
+  async function deliverPending(client){
+    const owner=readOwner();
+    if(!record||owner?.studentId!==student||owner.snapshotId!==record.id||!localMatches(owner))return;
+    const check=await client.rpc("student_advent_2026",{p_day:null});
+    if(check.error||!check.data?.ok||!check.data.claims?.some(x=>!x.delivered&&x.reward_type!=="cones"))return;
+    if(!localMatches(owner)||readOwner()?.snapshotId!==owner.snapshotId)return;
+    const r=await client.rpc("student_advent_deliver_2026",{p_snapshot:record.snapshot,p_expected_latest_id:record.id});
+    if(r.error||!r.data?.ok)throw Error(r.error?.message||r.data?.reason||"Adventsgåvan väntar på synkning");
+    if(!r.data.delivered)return;
+    const snap=r.data.snapshot;
+    if(!snap?.values?.inventory||!r.data.id)throw Error("Ogiltigt utdelningssvar");
+    if(localMatches(owner)&&readOwner()?.snapshotId===owner.snapshotId){
+      localStorage.setItem(inventoryKey,snap.values.inventory.value);
+      localStorage.setItem(ownerKey,JSON.stringify({studentId:student,snapshotId:r.data.id,savedValues:snap.values}));
+    }
+    record={id:r.data.id,snapshot:snap};
+  }
+  window.eastRefreshInventory=async()=>{
+    if(busy)return false;
+    try{await load();return editable;}catch(error){console.warn("Advent/förråd",error);say("Gåvan är sparad på elevkontot och hämtas vid nästa synkning.");return false;}
+  };
   function render(){
     layer.replaceChildren();
     for(const item of placed){
@@ -420,8 +444,8 @@
     if(busy||!editable||!record)return;
     const owner=readOwner();
     if(owner?.studentId!==student||owner.snapshotId!==record.id||!localMatches(owner)){editable=false;say("Parken har ändrats. Gå tillbaka till startkartan och synka först.");renderStock();return;}
-    const nextStock={...stock},nextPlaced=placed.map(x=>({...x}));
-    if(point){if(!(nextStock[type]>0))return;nextStock[type]--;nextPlaced.push({id:globalThis.crypto?.randomUUID?.()||("east-"+Date.now()+"-"+Math.random().toString(36).slice(2)),type,x:point.x,y:point.y});}
+    const nextStock={...parse(record.snapshot.values.inventory?.value,{})},nextPlaced=placed.map(x=>({...x}));
+    if(point){if(!canPlace(type)||!(nextStock[type]>0))return;nextStock[type]--;nextPlaced.push({id:globalThis.crypto?.randomUUID?.()||("east-"+Date.now()+"-"+Math.random().toString(36).slice(2)),type,x:point.x,y:point.y});}
     else{const i=nextPlaced.findIndex(x=>x.id===removeId&&x.type===type);if(i<0)return;nextPlaced.splice(i,1);nextStock[type]=(Number(nextStock[type])||0)+1;}
     const values={...record.snapshot.values,inventory:{key:inventoryKey,value:JSON.stringify(nextStock)},eastParkItems:{key:eastKey,value:JSON.stringify(nextPlaced)}};
     const snap={...record.snapshot,clientSavedAt:new Date().toISOString(),values};
@@ -465,7 +489,7 @@
     url.searchParams.delete("place");history.replaceState(null,"",url);
     if(!selectDecoration(type)){
       panel.hidden=false;
-      if(editable)say("Det valda föremålet kan inte placeras här ännu. Välj en vinterdekoration.");
+      if(editable)say("Det valda föremålet kan inte placeras här ännu. Välj en dekoration.");
     }
   }).catch(e=>{console.warn("Öster förråd",e);say("Förrådet kunde inte laddas.");});
 })();
