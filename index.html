@@ -8306,7 +8306,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       exitPlacementMode();
     }
     const button=document.getElementById("goToOster"); if(button.disabled)return; button.disabled=true;
-    try { if(MZ.cloudParkSync?.prepareEast) await MZ.cloudParkSync.prepareEast(); window.location.assign("oster-steg-1-preview.html"+(carry?"?place="+encodeURIComponent(carry):"")); } finally {button.disabled=false;}
+    try { if(MZ.cloudParkSync?.prepareEast) await MZ.cloudParkSync.prepareEast(); window.location.assign("oster-steg-1.html"+(carry?"?place="+encodeURIComponent(carry):"")); } finally {button.disabled=false;}
   });
 
   function beginMovingParkItem(item, pointerEvent=null){
