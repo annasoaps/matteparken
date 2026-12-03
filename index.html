@@ -2646,6 +2646,34 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 <link rel="stylesheet" href="november_park.css?v=20261105" />
 <link rel="stylesheet" href="november_rain.css?v=20261106b" />
 <link rel="stylesheet" href="mobile-park.css" />
+<style>
+
+/* Startkartan: samma visningsprincip som Öster. Kartans egna koordinater
+   förblir gemensamma för bakgrund, byggzoner och föremål. */
+.game:has(>.park.winter-season){background:#b4cde0}
+.game:has(>.park:not(.winter-season)){background:#b9c9ac}
+.game > .map-east-arrow{top:calc(50% + 3px);right:9px}
+@media not all and (max-width:760px) and (orientation:portrait){
+  .game{grid-template-rows:64px minmax(0,1fr) 58px}
+  .game > .park{
+    width:min(92vw,calc((100dvh - 122px) * 1672 / 941));
+    height:auto;aspect-ratio:1672/941;min-width:0;min-height:0;
+    align-self:center;justify-self:center;
+  }
+  .game > .park .park-background{object-fit:contain}
+}
+@media(max-width:980px) and (min-width:761px){
+  .game > .park{width:min(92vw,calc((max(720px,100dvh) - 122px) * 1672 / 941))}
+}
+@media(max-width:760px) and (orientation:landscape){
+  .game{grid-template-rows:58px minmax(0,1fr) 68px}
+  .game > .park{width:min(92vw,calc((max(720px,100dvh) - 126px) * 1672 / 941))}
+  .game > .map-east-arrow{top:calc(50% - 5px)}
+}
+@media(max-width:760px) and (orientation:portrait){
+  .game > .map-east-arrow{right:4px;top:calc(50% - 5px)}
+}
+</style>
 </head>
 <body>
 <!-- Selektiv vinterfärg: beräknar masken från grönskan i originalbilden,
@@ -2684,7 +2712,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 
   <section class="park">
     <img class="park-background" src="assets/asset_004_67f3dcefe27d25d0.webp" alt="" aria-hidden="true" />
-    <button class="map-east-arrow" id="goToOster" type="button" aria-label="Till Öster steg 1" title="Till Öster steg 1">→</button>
+
 
     <div class="path-v"></div>
     <div class="path-h"></div>
@@ -2886,6 +2914,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     <span class="welcome-board-items" aria-hidden="true"><span class="tiny-letter">✉</span><span class="tiny-key"><svg viewBox="0 0 100 150" aria-hidden="true"><g fill="#d5ad50" stroke="#705124" stroke-width="5" stroke-linejoin="round"><path d="M43 61h15v65h19v-15H58v-13h13V85H58V61Z"/><circle cx="50" cy="40" r="25"/><circle cx="50" cy="40" r="12" fill="#b58c55"/></g></svg></span><span class="tiny-seedbag"><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M20 10h60l8 107H12Z" fill="#dcc493" stroke="#735537" stroke-width="4"/><path d="M19 25h62M19 17h62" stroke="#a0875a" stroke-width="3"/><path d="M29 45h44v53H29Z" fill="#f5edcf" stroke="#ad9868" stroke-width="2"/><path d="M51 84V65m0 8C30 72 34 51 51 65m0 3c0-18 21-19 16-5-3 6-9 7-16 5" fill="#638549" stroke="#42643d" stroke-width="3"/><path d="M38 86h26" stroke="#9c7b50" stroke-width="3"/></svg></span></span></button>
   </section>
 
+    <button class="map-east-arrow" id="goToOster" type="button" aria-label="Till Öster steg 1" title="Till Öster steg 1">→</button>
   <footer class="messagebar">
     <span id="status">💬 ”Någon har sett spår i den västra skogen...”</span>
     <span class="hint">Klicka på anslagstavlan, parkkontoret eller parkförrådet</span>
@@ -7507,7 +7536,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     const seedLabel=$("#boardSeedGift span"); if(seedLabel) seedLabel.textContent=ob.seedBagTaken ? "Fröpåsen är hämtad" : "Ditt första frö";
     $("#boardBtn").setAttribute("aria-label", giftsRemain ? "Läs välkomstbrevet och hämta startpaketet" : "Läs anslagstavlan");
     $("#officeBtn").setAttribute("aria-label", ob.keyTaken ? "Öppna parkkontoret" : "Parkkontoret är låst – hämta nyckeln på anslagstavlan");
-    document.querySelectorAll(".park > :not(#boardBtn), #openTeacherPrototype, .topbar").forEach(node => { node.inert = nothingCollected; });
+    document.querySelectorAll(".park > :not(#boardBtn), #goToOster, #openTeacherPrototype, .topbar").forEach(node => { node.inert = nothingCollected; });
     updateTutorialHighlights();
   }
 
