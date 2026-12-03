@@ -281,7 +281,7 @@
       function showDoorResult(claim){
         result.hidden=false;
         document.getElementById("calendarResultTitle").textContent="🎁 Lucka "+claim.day+" är öppen!";
-        document.getElementById("calendarResultMessage").textContent=claim.reward_type==="cones"?claim.reward_amount+" kottar har lagts till ditt saldo.":(rewardNames[claim.reward_type]||"Vinterdekoration")+(claim.delivered?" finns i ditt parkförråd.":" väntar på dig! Gå tillbaka till startkartan så hämtas gåvan till ditt parkförråd när molnsparningen är klar.");
+        document.getElementById("calendarResultMessage").textContent=claim.reward_type==="cones"?claim.reward_amount+" kottar har lagts till ditt saldo.":(rewardNames[claim.reward_type]||"Vinterdekoration")+(claim.delivered?" finns i ditt parkförråd.":" väntar på att hämtas till ditt parkförråd. Öppna förrådet igen när synkningen är klar.");
       }
       function drawCalendar(){
         grid.replaceChildren();
@@ -311,7 +311,17 @@
               void window.osterRefreshHeader?.();
               const opened=calendarData.claims.find(x=>x.day===day);
               if(opened)showDoorResult(opened);
-              if(opened&&opened.reward_type!=="cones")await window.eastRefreshInventory?.();
+              if(opened&&opened.reward_type!=="cones"){
+                const synced=await window.eastRefreshInventory?.();
+                if(synced){
+                  const updated=await window.osterAdventClient.rpc("student_advent_2026",{p_day:null});
+                  if(!updated.error&&updated.data?.ok){
+                    calendarData=updated.data;
+                    const delivered=calendarData.claims.find(x=>x.day===day);
+                    if(delivered)showDoorResult(delivered);
+                  }
+                }
+              }
               foot.textContent="Öppnade luckor sparas på ditt elevkonto. Missade luckor kan öppnas i efterhand.";
             }catch(error){foot.textContent="Luckan kunde inte öppnas just nu. Försök igen.";}
             finally{calendarBusy=false;drawCalendar();}
