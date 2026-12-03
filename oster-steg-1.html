@@ -32,6 +32,11 @@
     /* Samma princip som startkartans .build-zone: ingen synlig kant i viloläge,
        diskret ljus, streckad kontur och lätt toning först vid hover/fokus. */
     .region{fill:transparent;stroke:transparent;stroke-width:1.5;stroke-dasharray:5 6;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s,stroke .15s}
+    /* SVG polygons must not inherit the browser's rectangular focus outline.
+       Keyboard focus is indicated by the polygon stroke instead. */
+    .regions,.regions:focus,.region,.region:focus,.region:active{outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+    .region:focus-visible{stroke:#fff5bd;stroke-width:2}
+    .no-borders .region:focus-visible{stroke:#fff5bd!important;stroke-width:2}
     .region:hover,.region.hovered,.region:focus-visible{fill:rgba(255,255,225,.18);stroke:rgba(255,250,210,.95);outline:none}
     .no-borders .region:hover,.no-borders .region.hovered,.no-borders .region:focus-visible{fill:transparent;stroke:transparent}
     .labels{position:absolute;inset:0;z-index:3;pointer-events:none}
