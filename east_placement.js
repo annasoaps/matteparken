@@ -394,12 +394,29 @@
     if(busy)return false;
     try{await load();return editable;}catch(error){console.warn("Advent/förråd",error);say("Gåvan är sparad på elevkontot och hämtas vid nästa synkning.");return false;}
   };
+  // Bildreferenser hämtade från startkartans befintliga sprite-definitioner.
+  const sprites={"daisy":["assets/asset_033_38b4b8d996e6b996.png"],"flowerShrub":["assets/asset_040_53abfc6fbece279e.png"],"bench":["assets/decor/bench_simple_test.png"],"birdbath":["assets/decor/birdbath_muted_simple.png"],"tulip":["assets/asset_034_209e84e5dd29a017.png"],"lavender":["assets/asset_035_e215739f8170bfba.png"],"sunflower":["assets/asset_036_79dcea4f0928db7c.png"],"poppy":["assets/asset_037_0a5d67a91e1db091.png"],"cornflower":["assets/asset_038_91aa1f206589acbf.png"],"marigold":["assets/asset_039_8903eadba99f3872.png"],"lantern":["assets/asset_084_c5c6b94fc8d8b56f.png"],"decorRock":["assets/decor/decor_rock_cool_v3.png"],"insectHotel":["assets/asset_076_83787b2cf30cc428.png"],"birdhouse":["assets/asset_077_68c74a47e42cac8e.png"],"flowerPot":["assets/asset_079_241df15f88b96072.png"],"mushroomBasket":["assets/mushroom_basket_96.png"],"birch":["assets/asset_056_43d5bdfd8182e3ed.png","assets/asset_057_5d3a55e26753703b.png","assets/asset_058_c2b3c97f7ea84d02.png","assets/asset_059_2d750bb7de8165d5.png"],"spruce":["assets/asset_049_2909364c0ec0e401.png","assets/asset_050_c60e10408c67b7ad.png","assets/asset_051_fb1c521950ecd068.png","assets/asset_052_53e70222c75cfbd0.png"],"pine":["assets/asset_053_46e1fa41cbf7d29e.png","assets/asset_053_46e1fa41cbf7d29e.png","assets/asset_054_4dfcae2dcb3e2310.png","assets/asset_055_f52d26681ccccd3e.png"],"oak":["assets/asset_060_1adf76dbaa9bf18a.png","assets/asset_061_797fec0be0dd6eee.png","assets/asset_062_e6fa1c4be76188c4.png","assets/asset_063_8c349935fd711418.png"],"fallenLog":["assets/asset_030_7ebde1048ac81ba2.png"],"fern":["assets/forest/fern.png"],"blueberryBush":["assets/forest/blueberry_bush.png"],"woodAnemone":["assets/forest/wood_anemone.png"],"orchid":["assets/forest/orchid.png"],"hepatica":["assets/forest/hepatica.png"],"stump":["assets/forest/stump_simple.png"],"mushroomCluster":["assets/forest/mushroom_cluster_simple.png"],"pineconePile":["assets/forest/pinecone_pile.svg"],"sunRock":["assets/asset_073_c8bad37a19858eaf.png"],"heather":["assets/asset_070_d1d1364c0dab66b6.png"],"rockThyme":["assets/asset_071_d6b9bc3c1eeb8c9f.png"],"mountainShrub":["assets/asset_072_0a00293c8e9dcb37.png"],"cairn":["assets/asset_074_b6a609cb32f147b1.png"],"cragRock":["assets/asset_075_b78782399b218a6f.png"],"trailMarker":["assets/asset_064_e0273ded43aae539.png","assets/asset_065_1e8e56fd8c54b286.png","assets/asset_066_f81bdfc3aa9ba192.png"],"miniJetty":["assets/asset_041_57f4c9ec838a704e.png"],"cattails":["assets/asset_024_84d58b6e230e5210.png"],"reeds":["assets/asset_023_8418d64f9780d63f.png"],"waterLily":["assets/asset_021_3c10b352fae7d198.png"],"shoreGrass":["assets/asset_042_5be3f3156daa36e1.png"],"shoreStones":["assets/asset_067_0864464128b0d870.png","assets/asset_068_0797de4eeda249dc.png","assets/asset_069_d0d574ad96252b20.png"],"driftwood":["assets/asset_043_7017dd1c4c41ec72.png"],"fishingChair":["assets/asset_044_bd359c4db667a2b7.png"],"fishingBucket":["assets/asset_045_555e04d5b3a5bc8c.png"],"fishingCooler":["assets/asset_046_fb7ffe2950c5070b.png"],"firePit":["assets/asset_047_c474e6261ef81111.png"],"lakeSign":["assets/asset_048_33bfb0fc02981eb6.png"],"autumnPot":["assets/autumn/autumn_pot.png"],"pumpkins":["assets/autumn/pumpkins.png"],"pumpkinLantern":["assets/autumn/jack_o_lantern.png"],"leafBasket":["assets/autumn/leaf_basket.png"],"appleBasket":["assets/autumn/apple_basket.png"],"hayBale":["assets/autumn/hay_bale.png"],"leafPile":["assets/autumn/leaf_pile.png"],"boletes":["assets/autumn/boletes_simple_test.png"],"parasolMushroom":["assets/autumn/parasol_mushroom_simple_test.png"],"halloweenBats":["assets/halloween/bats_wings_up.png"],"halloweenGhost":["assets/halloween/ghost_lagom.png"],"halloweenWeb":["assets/halloween/cobweb_lagom.png"],"halloweenCauldron":["assets/halloween/cauldron_lagom.png"],"halloweenTrailSign":["assets/halloween/spooktrail_sign_lagom.png"],"halloweenSkeleton":["assets/halloween/halloween_skeleton.png"],"halloweenGravestone":["assets/halloween/halloween_gravestone.png"],"halloweenCandyBucket":["assets/halloween/halloween_candy_bucket.png"],"halloweenWoodenGate":["assets/halloween/halloween_wooden_gate.png"]};
+  function spriteFor(type,id){
+    const choices=sprites[type];if(!choices?.length)return "";
+    if(["birch","oak","pine","spruce"].includes(type)){
+      const m=new Date().getMonth()+1;return choices[m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:3]||choices[0];
+    }
+    let hash=0;for(const ch of String(id||""))hash=(hash*31+ch.charCodeAt(0))>>>0;
+    return choices[hash%choices.length];
+  }
+  function visual(type,id){
+    const src=spriteFor(type,id),fallback=catalog[type][1];
+    if(!src){const span=document.createElement("span");span.textContent=fallback;return span;}
+    const img=document.createElement("img");img.className="east-item-sprite";img.alt="";img.draggable=false;
+    img.addEventListener("error",()=>{const span=document.createElement("span");span.textContent=fallback;img.replaceWith(span);},{once:true});
+    img.src=src;return img;
+  }
   function render(){
     layer.replaceChildren();
     for(const item of placed){
       if(!catalog[item.type]||!Number.isFinite(item.x)||!Number.isFinite(item.y))continue;
       const el=document.createElement("button");el.type="button";el.className="east-decoration";
-      el.style.left=item.x+"%";el.style.top=item.y+"%";el.textContent=catalog[item.type][1];
+      el.style.left=item.x+"%";el.style.top=item.y+"%";el.appendChild(visual(item.type,item.id));el.dataset.type=item.type;el.style.zIndex=String(Math.round(item.y*10));
       el.title=catalog[item.type][0]+" · klicka för att återföra till förrådet";
       el.setAttribute("aria-label",el.title);
       el.addEventListener("click",async e=>{
@@ -417,7 +434,7 @@
       const count=Number(stock[type])||0;
       if(count<=0)continue;
       const b=document.createElement("button");b.type="button";b.className="east-stock-item";
-      const i=document.createElement("span");i.textContent=icon;b.append(i,document.createTextNode(name+" × "+count));
+      const i=document.createElement("span");i.className="east-stock-visual";i.appendChild(visual(type));b.append(i,document.createTextNode(name+" × "+count));
       b.disabled=!editable||busy||!canPlace(type);
       if(!canPlace(type)){b.title="Finns i ditt gemensamma förråd. Placeras tills vidare på startkartan.";b.append(document.createElement("br"),document.createTextNode("Startkartan"));}
       b.addEventListener("click",()=>selectDecoration(type));
