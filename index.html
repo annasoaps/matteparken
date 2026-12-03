@@ -500,6 +500,9 @@ window.MATTEZOO_TEACHER_PLAN = {
   .item-action-banner.open{display:flex}
   .park.carrying-item .item-action-banner{pointer-events:none}
   .park.carrying-item .item-action-banner button{pointer-events:auto}
+  .park.carrying-item .item-action-banner{padding:0;border:0;background:transparent;box-shadow:none;width:max-content}
+  .park.carrying-item #itemActionText,.park.carrying-item #cancelItemAction{display:none!important}
+  .park.carrying-item #confirmItemAction{padding:7px 12px;font-size:14px;border:2px solid #78866a;background:#fff9e7;color:#354d3c;box-shadow:0 3px 0 #536a5640}
   .danger{border:3px solid #9a4c43;border-radius:10px;background:#fff3e9;color:#7e302b;padding:9px 13px;cursor:pointer;font-weight:900}
   .seed-choices{display:none;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
   .seed-choices.open{display:grid}
@@ -8398,7 +8401,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     const movingName = itemDisplayName(visualType);
     $("#moveItemAction").classList.add("hidden");
     $("#cancelItemAction").classList.add("hidden");
-    $("#confirmItemAction").textContent = movingNature ? "Ta bort" : "Till förrådet";
+    $("#confirmItemAction").textContent = movingNature ? "Ta bort" : "Lägg i förrådet";
     $("#itemActionText").textContent = movingNature
       ? `${movingIcon} ${movingName.charAt(0).toUpperCase()+movingName.slice(1)} är uppgrävd och följer muspekaren. Klicka i parken för att plantera om den.`
       : `${movingIcon} ${equipmentMeta[item.type]?.name || "Dekoration"} följer muspekaren. Klicka i parken för att ställa ner den.`;
