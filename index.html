@@ -2673,6 +2673,31 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 @media(max-width:760px) and (orientation:portrait){
   .game > .map-east-arrow{right:4px;top:calc(50% - 5px)}
 }
+
+/* Den breda vinterbilden ligger bakom den befintliga spelplanen.
+   Vänsterskogen är dekorativ. Sparade koordinater ändras inte. */
+@media (min-width:761px){
+  .game.start-wide-winter{
+    --wide-map-width:min(92vw,calc((100dvh - 122px) * 1794 / 876));
+    --wide-map-height:calc(var(--wide-map-width) * 876 / 1794);
+  }
+  .game.start-wide-winter::before{
+    content:"";position:absolute;pointer-events:none;
+    width:var(--wide-map-width);height:var(--wide-map-height);
+    left:50%;top:calc(50% + 3px);transform:translate(-50%,-50%);
+    background:url("assets/startkarta-vinter-bred.webp") center / 100% 100% no-repeat;
+  }
+  .game.start-wide-winter > .park{
+    width:calc(var(--wide-map-width) * .828);
+    height:var(--wide-map-height);aspect-ratio:auto;
+    margin-left:calc(var(--wide-map-width) * .172);
+    background:transparent;
+  }
+  .game.start-wide-winter > .park .park-background{opacity:0}
+}
+@media (min-width:761px) and (max-width:980px){
+  .game.start-wide-winter{--wide-map-width:min(92vw,calc((max(720px,100dvh) - 122px) * 1794 / 876))}
+}
 </style>
 </head>
 <body>
@@ -14144,6 +14169,10 @@ if(winter && park){
     image.addEventListener("error",fallback,{once:true});
     image.setAttribute("src","assets/startkarta-winter-illustrated.avif");
     park.classList.add("winter-image-ready");
+    // Visa endast den nya bakgrunden när bildfilen verkligen har laddats.
+    const wide=new Image();
+    wide.onload=()=>park.closest(".game")?.classList.add("start-wide-winter");
+    wide.src="assets/startkarta-vinter-bred.webp";
   }
 }
 })();
