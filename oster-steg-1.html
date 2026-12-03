@@ -186,6 +186,12 @@
 .east-building #eastMapCanvas{cursor:crosshair}
 .east-building .christmas-objects,.east-building .labels,.east-building #eastPlacedItems{pointer-events:none}
 .east-building .christmas-object,.east-building .habitat-label,.east-building .east-decoration{pointer-events:none}
+
+.east-decoration:has(.east-item-sprite){width:clamp(34px,5.5vw,85px);height:clamp(38px,6.1vw,94px);transform:translate(-50%,-100%);display:flex;align-items:flex-end;justify-content:center}
+.east-decoration .east-item-sprite{width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
+.east-decoration[data-type="birch"]{width:clamp(50px,7vw,110px);height:clamp(65px,10vw,145px)}
+.east-stock-visual{height:46px;display:grid!important;place-items:center}
+.east-stock-visual .east-item-sprite{width:100%;height:46px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -561,6 +567,6 @@
       fit();
     })();
   </script>
-  <script src="east_placement.js?v=20261203-decor"></script>
+  <script src="east_placement.js?v=20261203-sprites"></script>
 </body>
 </html>
