@@ -4,7 +4,7 @@
   const MZ = window.Mattezoo;
   if (!MZ?.math || !MZ?.storage) return;
   const $ = id => document.getElementById(id);
-  const PI = 3.14, ROUND_SIZE = 8;
+  const PI = 3.14, ROUND_SIZE = 4;
   const names = {triangle:"Triangel",rectangle:"Rektangel",trapezoid:"Parallelltrapets",circle:"Cirkel"};
   const specs = {
     geometryPerimeter:{view:"geometryPerimeterView",button:"openGeometryPerimeter",title:"Omkretsjakten",icon:"📏",kind:"perimeter",number:"16",symbol:"O = ?",unit:""},
@@ -67,8 +67,8 @@
     return q;
   }
   function newRound(kind) {
-    const order=shuffle(Object.keys(names)).concat(shuffle(Object.keys(names)));
-    let circles=0;
+    const order=shuffle(Object.keys(names));
+    let circles=Math.random()<0.5?0:1;
     return order.map(shape=>newProblem(shape,kind,shape==="circle"?circles++:0));
   }
   function svgLabel(x,y,label) {
@@ -164,7 +164,7 @@
       +'<strong>'+spec.title+'</strong><span class="shelf-description">'
       +(id==="geometryPerimeter"?"Räkna runt trianglar, rektanglar, parallelltrapetser och cirklar. Använd ditt formelblad.":
         "Beräkna ytan hos fyra olika figurer. Använd ditt formelblad.")
-      +' Åtta rätt ger 10 kottar.</span><span class="shelf-play" aria-hidden="true">Spela <span>↗</span></span>';
+      +' Fyra rätt ger 10 kottar.</span><span class="shelf-play" aria-hidden="true">Spela <span>↗</span></span>';
     const previous=$("openGeometryPerimeter")||shelf;
     previous.insertAdjacentElement("afterend",card);
     card.addEventListener("click",()=>open(id));
@@ -220,7 +220,7 @@
     if(active.index===ROUND_SIZE-1 && !active.completed) {
       active.completed=true;
       try {
-        const result=MZ.math.completeActivity({gameId:active.id,type:"eight-geometry-round",questions:ROUND_SIZE});
+        const result=MZ.math.completeActivity({gameId:active.id,type:"four-geometry-round",questions:ROUND_SIZE});
         active.reward=Math.max(0,Number(result?.rewardNP)||0);
         active.rewarded=Boolean(result?.rewarded);
       } catch(error) {
@@ -229,7 +229,7 @@
       }
       updateCones();
       if(!active.rewarded) {
-        feedback.textContent="✅ Alla åtta uppgifter är rätt! Kottbelöningen kunde inte registreras. Be läraren kontrollera.";
+        feedback.textContent="✅ Alla fyra uppgifter är rätt! Kottbelöningen kunde inte registreras. Be läraren kontrollera.";
       }
     }
     next.focus();
@@ -240,10 +240,10 @@
     view.innerHTML='<div class="trainer-head"><div><button class="secondary geo-back" type="button">← Till parkkontoret</button>'
       +'<h2>'+spec.icon+' '+spec.title+'</h2></div><div class="pill">🌰 <span class="geo-cones">'
       +MZ.storage.getNaturePoints()+'</span> kottar</div></div>'
-      +'<div class="trainer-panel geo-finish"><div class="geo-trophy">🏆 🌲</div><h3>Åtta uppgifter klara!</h3>'
+      +'<div class="trainer-panel geo-finish"><div class="geo-trophy">🏆 🌲</div><h3>Fyra uppgifter klara!</h3>'
       +'<p>Du har räknat på trianglar, rektanglar, parallelltrapetser och cirklar med hjälp av ditt formelblad.</p>'
       +'<p class="geo-reward">'+(active.rewarded?"+ "+active.reward+" kottar 🌰":"Ingen kottbelöning registrerades")+'</p>'
-      +'<div class="geo-buttons"><button class="primary geo-again" type="button">Spela åtta nya</button>'
+      +'<div class="geo-buttons"><button class="primary geo-again" type="button">Spela fyra nya</button>'
       +'<button class="secondary geo-exit" type="button">Till parkkontoret</button></div></div>';
     view.querySelector(".geo-back").addEventListener("click",back);
     view.querySelector(".geo-exit").addEventListener("click",back);
@@ -255,7 +255,7 @@
       resultUnit=q.unit+(q.kind==="area"?"²":"");
     const instruction=q.kind==="perimeter"?"Beräkna figurens omkrets.":"Beräkna figurens area.";
     view.innerHTML='<div class="trainer-head"><div><button class="secondary geo-back" type="button">← Till parkkontoret</button>'
-      +'<h2>'+spec.icon+' '+spec.title+'</h2><p class="muted">Åtta uppgifter · 10 kottar för ett färdigt varv</p></div>'
+      +'<h2>'+spec.icon+' '+spec.title+'</h2><p class="muted">Fyra uppgifter · 10 kottar för ett färdigt varv</p></div>'
       +'<div class="pill">🌰 <span class="geo-cones">'+MZ.storage.getNaturePoints()+'</span> kottar</div></div>'
       +'<div class="trainer-panel geo-panel"><div class="geo-progress"><strong>Uppgift '+(active.index+1)+' av '+ROUND_SIZE+'</strong>'
       +'<span>'+names[q.shape]+'</span></div><div class="geo-track"><div style="width:'+(active.index/ROUND_SIZE*100)+'%"></div></div>'
@@ -283,7 +283,7 @@
     view.querySelector(".geo-answer").focus({preventScroll:true});
   }
   Object.entries(specs).forEach(([id,spec])=>{
-    MZ.math.registerGame({id,title:spec.title,description:"Geometri med formelblad: "+(spec.kind==="area"?"area":"omkrets")+". Åtta uppgifter."});
+    MZ.math.registerGame({id,title:spec.title,description:"Geometri med formelblad: "+(spec.kind==="area"?"area":"omkrets")+". Fyra uppgifter."});
     MZ.games=MZ.games||{};
     MZ.games[id]={init:()=>initGame(id),open:()=>open(id)};
   });
