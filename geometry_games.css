@@ -1,0 +1,48 @@
+/* Två geometrispel i Matteparkens spelhylla. */
+.geo-game .geo-panel{max-width:830px;margin:0 auto;padding:24px}
+.geo-game .trainer-head{gap:16px}
+.geo-game .trainer-head h2{margin:12px 0 6px}
+.geo-game .geo-progress{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#3b5c45;font-size:15px}
+.geo-game .geo-progress strong{font-size:16px}
+.geo-game .geo-track{height:11px;background:#dfe6d6;border:1px solid #becfb2;border-radius:20px;overflow:hidden;margin:12px 0 20px}
+.geo-game .geo-track div{height:100%;background:linear-gradient(90deg,#709c70,#a0bc81);transition:width .25s ease}
+.geo-game .geo-formula-note{border-left:5px solid #8a9e65;background:#f0f3e7;padding:15px 18px;border-radius:9px;color:#314c3b;line-height:1.55;max-width:690px;margin:0 auto 21px}
+.geo-game .geo-task{font-size:23px;text-align:center;color:#27432f;margin:6px 0 10px}
+.geo-game .geo-drawing{display:flex;justify-content:center;max-width:560px;margin:0 auto}
+.geo-game .geo-illustration{width:min(100%,510px);height:auto;max-height:320px;overflow:visible}
+.geo-game .geo-paper-bg{fill:#fffef7;stroke:#e2dcc7;stroke-width:2}
+.geo-game .geo-shape{fill:#cfdfc6;fill-opacity:.75;stroke:#426852;stroke-width:3.4;stroke-linejoin:round}
+.geo-game .geo-height{stroke:#d47a46;stroke-width:2.7;stroke-dasharray:6 5}
+.geo-game .geo-angle{fill:none;stroke:#d47a46;stroke-width:2}
+.geo-game .geo-measure{stroke:#b5623d;stroke-width:3;stroke-linecap:round}
+.geo-game .geo-center{fill:#b5623d}
+.geo-game .geo-label{font-size:15px;font-weight:800;fill:#253d2d;paint-order:stroke;stroke:#fffef7;stroke-width:5px;stroke-linejoin:round}
+.geo-game .geo-guidance{margin:3px auto 16px;text-align:center;color:#526652;max-width:650px;font-size:14px;line-height:1.55}
+.geo-game .geo-form{max-width:430px;margin:auto}
+.geo-game .geo-form>label{display:block;font-weight:800;text-align:center;margin:10px 0 8px;color:#314a38}
+.geo-game .geo-answer-row{display:flex;align-items:center;justify-content:center;gap:12px}
+.geo-game .geo-answer{width:205px;max-width:72%;font-size:22px;text-align:center;border:2px solid #91ad91;border-radius:12px;background:white;padding:11px;color:#253d2d}
+.geo-game .geo-answer:focus{outline:3px solid #d5e5bb;outline-offset:1px}
+.geo-game .geo-answer.geo-wrong{border-color:#b96250;background:#fff2ee}
+.geo-game .geo-answer-row strong{font-size:19px;color:#344a37}
+.geo-game .geo-buttons{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:18px auto 10px}
+.geo-game .geo-buttons button{min-height:44px}
+.geo-game .geo-feedback{min-height:22px;text-align:center;font-size:16px;font-weight:800;line-height:1.5;margin:12px auto;max-width:640px}
+.geo-game .geo-success{color:#337448}
+.geo-game .geo-error{color:#a34836}
+.geo-game .geo-hint,.geo-game .geo-solution{max-width:600px;margin:12px auto;padding:12px 16px;border-radius:10px;background:#eef3e5;color:#354b37;line-height:1.55}
+.geo-game .geo-hint{border-left:4px solid #c7a86c}
+.geo-game .geo-solution{border-left:4px solid #79a36f;font-weight:700}
+.geo-game .geo-footnote{text-align:center;color:#687866;font-size:13px;margin:12px 0 0}
+.geo-game .geo-finish{text-align:center;max-width:680px;margin:auto;padding:35px 20px}
+.geo-game .geo-trophy{font-size:55px;margin-bottom:12px}
+.geo-game .geo-finish h3{font-size:26px;margin:8px 0}
+.geo-game .geo-finish p{line-height:1.6}
+.geo-game .geo-reward{font-size:22px;font-weight:900;color:#47663d}
+@media(max-width:620px){
+ .geo-game .geo-panel{padding:16px 10px}
+ .geo-game .trainer-head{flex-wrap:wrap}
+ .geo-game .geo-task{font-size:20px}
+ .geo-game .geo-formula-note{padding:12px;font-size:14px}
+ .geo-game .geo-label{font-size:16px}
+}
