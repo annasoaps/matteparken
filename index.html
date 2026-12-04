@@ -2655,6 +2655,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 </style>
 <link rel="stylesheet" href="percent_change.css" />
 <link rel="stylesheet" href="percent_part_interest.css?v=calc-20261019" />
+<link rel="stylesheet" href="geometry_games.css?v=20261204" />
 <link rel="stylesheet" href="svampstigen.css" />
 <link rel="stylesheet" href="autumn_geese.css" />
 <link rel="stylesheet" href="november_park.css?v=20261105" />
@@ -4561,6 +4562,18 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
         entry.correct = Math.max(0,Number(entry.correct)||0) + 4;
         storage.saveSimpleGameStats();
         const rewardNP = config.standardRoundRewardNP;
+        storage.addNaturePoints(rewardNP);
+        return {progress:0,rewarded:true,rewardNP,rounds:entry.rounds,correct:entry.correct,progressionRound:true};
+      }
+
+      if(["geometryPerimeter","geometryArea"].includes(activity.gameId) &&
+         activity.type === "eight-geometry-round" && Number(activity.questions) === 8){
+        const gameId=activity.gameId;
+        const entry=state.simpleGameStats[gameId] || (state.simpleGameStats[gameId]={rounds:0,correct:0});
+        entry.rounds=Math.max(0,Number(entry.rounds)||0)+1;
+        entry.correct=Math.max(0,Number(entry.correct)||0)+8;
+        storage.saveSimpleGameStats();
+        const rewardNP=config.standardRoundRewardNP;
         storage.addNaturePoints(rewardNP);
         return {progress:0,rewarded:true,rewardNP,rounds:entry.rounds,correct:entry.correct,progressionRound:true};
       }
@@ -12748,9 +12761,9 @@ const expectedRoundTypes={
  multiplication:"table-round",equations:"solved-random-equation",pow10:"ten-question-round",
  fractionDecimal:"matching-board",fractionArithmetic:"three-calculation-round",
  percentConvert:"six-trio-round",sharePart:"ten-question-round",prefixMatch:"ten-question-round",
- unitConvert:"ten-question-round",statistics:"ten-question-round",scientificNotation:"ten-question-round",percentChange:"three-change-round",whole:"four-whole-round",percentPart:"four-part-round",interest:"four-interest-round"
+ unitConvert:"ten-question-round",statistics:"ten-question-round",scientificNotation:"ten-question-round",percentChange:"three-change-round",whole:"four-whole-round",percentPart:"four-part-round",interest:"four-interest-round",geometryPerimeter:"eight-geometry-round",geometryArea:"eight-geometry-round"
 };
-const fallbackTitles={multiplication:"Multiplikation",equations:"Ekvationer",pow10:"Tiopotenser",fractionDecimal:"Bråk och decimaltal",fractionArithmetic:"Räkna med bråk",percentConvert:"Bråk · Decimal · Procent",sharePart:"Hur stor andel?",prefixMatch:"Prefix",unitConvert:"Enhetsomvandling",statistics:"Statistik",scientificNotation:"Grundpotensform",percentChange:"Beräkna förändring",whole:"Hitta det hela",percentPart:"Beräkna delen",interest:"Räntebanken"};
+const fallbackTitles={multiplication:"Multiplikation",equations:"Ekvationer",pow10:"Tiopotenser",fractionDecimal:"Bråk och decimaltal",fractionArithmetic:"Räkna med bråk",percentConvert:"Bråk · Decimal · Procent",sharePart:"Hur stor andel?",prefixMatch:"Prefix",unitConvert:"Enhetsomvandling",statistics:"Statistik",scientificNotation:"Grundpotensform",percentChange:"Beräkna förändring",whole:"Hitta det hela",percentPart:"Beräkna delen",interest:"Räntebanken",geometryPerimeter:"Omkretsjakten",geometryArea:"Areautmaningen"};
 
 const norm=v=>String(v||"").trim().toUpperCase().replace(/\s+/g,"");
 const cleanDisplayName=v=>String(v||"").trim().replace(/\s+/g," ").slice(0,24);
@@ -12816,7 +12829,7 @@ function homeworkGroupSummary(group){
  return Array.from(counts.entries()).map(([label,count])=>label+(count>1?" × "+count:"")).join(" · ");
 }
 function activityDescriptor(d){if(d.gameId==="multiplication"&&Number.isFinite(Number(d.table))){const t=Number(d.table);return{key:"multiplication:"+t,label:t+":ans tabell"};}return{key:d.gameId,label:gameTitle(d.gameId)};}
-function roundDescription(a){const t=Number(a?.game_config?.table);if(a?.game_id==="multiplication"&&t>=1&&t<=10)return"En omgång = hela "+t+":ans tabell, ×1–×10.";const x={multiplication:"En omgång = en hel vald tabell, ×1–×10.",equations:"En omgång = en färdig slumpad ekvation.",pow10:"En omgång = 10 rätt.",fractionDecimal:"En omgång = hela brädet med 8 par.",fractionArithmetic:"En omgång = 3 färdiga bråkberäkningar.",percentConvert:"En omgång = 6 kompletta trior.",sharePart:"En omgång = 6 uppgifter om delen och det hela.",prefixMatch:"En omgång = 10 rätt.",unitConvert:"En omgång = 10 rätt.",statistics:"En omgång = 10 rätt.",scientificNotation:"En omgång = 10 rätt.",percentChange:"En omgång = 3 uppgifter: välj, skriv med stöd, lös själv.",whole:"En omgång = 4 uppgifter med Y-bokens sätt eller algebra.",percentPart:"En omgång = 4 uppgifter om delen.",interest:"En omgång = 4 uppgifter om ränta."};return x[a?.game_id]||"En hel omgång.";}
+function roundDescription(a){const t=Number(a?.game_config?.table);if(a?.game_id==="multiplication"&&t>=1&&t<=10)return"En omgång = hela "+t+":ans tabell, ×1–×10.";const x={multiplication:"En omgång = en hel vald tabell, ×1–×10.",equations:"En omgång = en färdig slumpad ekvation.",pow10:"En omgång = 10 rätt.",fractionDecimal:"En omgång = hela brädet med 8 par.",fractionArithmetic:"En omgång = 3 färdiga bråkberäkningar.",percentConvert:"En omgång = 6 kompletta trior.",sharePart:"En omgång = 6 uppgifter om delen och det hela.",prefixMatch:"En omgång = 10 rätt.",unitConvert:"En omgång = 10 rätt.",statistics:"En omgång = 10 rätt.",scientificNotation:"En omgång = 10 rätt.",percentChange:"En omgång = 3 uppgifter: välj, skriv med stöd, lös själv.",whole:"En omgång = 4 uppgifter med Y-bokens sätt eller algebra.",percentPart:"En omgång = 4 uppgifter om delen.",interest:"En omgång = 4 uppgifter om ränta.",geometryPerimeter:"En omgång = 8 omkretsuppgifter med formelblad.",geometryArea:"En omgång = 8 areauppgifter med formelblad."};return x[a?.game_id]||"En hel omgång.";}
 
 function getSelection(){try{return JSON.parse(localStorage.getItem(SELECTION_KEY)||"null");}catch{return null;}}
 function setSelection(v){v?localStorage.setItem(SELECTION_KEY,JSON.stringify(v)):localStorage.removeItem(SELECTION_KEY);}
@@ -13902,6 +13915,7 @@ MZ.cloudStudent={init,login,logout,readCloudState,activeStudent,startAssignment,
 <script src="percent_change.js?v=unified-20261019"></script>
 <script src="hitta_det_hela_integration.js?v=unified-20261019"></script>
 <script src="percent_part_interest.js?v=unified-20261019"></script>
+<script src="geometry_games.js?v=20261204"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
@@ -13925,6 +13939,8 @@ document.addEventListener("DOMContentLoaded", () => {
   window.Mattezoo.games.whole.init();
   window.Mattezoo.games.percentPart.init();
   window.Mattezoo.games.interest.init();
+  window.Mattezoo.games.geometryPerimeter.init();
+  window.Mattezoo.games.geometryArea.init();
   window.Mattezoo.activity.init();
   window.Mattezoo.cloudParkSync?.init?.();
   window.Mattezoo.cloudStudent.init();
@@ -14081,6 +14097,8 @@ document.addEventListener("DOMContentLoaded", () => {
     whole:["Hitta det hela","openWhole"],
     percentPart:["Beräkna delen","openPercentPart"],
     interest:["Räntebanken","openInterest"],
+    geometryPerimeter:["Omkretsjakten","openGeometryPerimeter"],
+    geometryArea:["Areautmaningen","openGeometryArea"],
     multiplication:['Multiplikation','openMultiplication'],
     equations:['Ekvationer','openEquations'],
     pow10:['× och ÷ med 10, 100, 1000','openPow10'],
