@@ -21,7 +21,7 @@
   if(month>=10||month<=2){
     document.documentElement.classList.add("start-winter-season");
     const preload=document.createElement("link");
-    preload.rel="preload";preload.as="image";preload.href="assets/startkarta-vinter-ny.webp";
+    preload.rel="preload";preload.as="image";preload.href="assets/startkarta-vinter-2400x1000.webp";
     preload.media="(min-width:761px)";document.head.appendChild(preload);
   }
 })();
@@ -2693,13 +2693,9 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 /* New winter map: one shared background and coordinate surface. */
 @media (min-width:761px), (orientation:landscape){
   .game.start-wide-winter > .park{
-    width:min(98vw,calc((100dvh - 122px) * 3));
-    height:auto;aspect-ratio:3/1;min-width:0;min-height:0;
-    margin:0;align-self:center;justify-self:center;overflow:hidden;
+    width:100%;height:100%;aspect-ratio:auto;min-width:0;min-height:0;
+    margin:0;align-self:stretch;justify-self:stretch;overflow:hidden;
   }
-}
-@media (max-width:760px) and (orientation:landscape){
-  .game.start-wide-winter > .park{width:min(98vw,calc((100dvh - 126px) * 3))}
 }
 .game.start-wide-winter .park .park-background{object-fit:fill;opacity:1}
 .game.start-wide-winter .park .northwest-zone,
@@ -14244,13 +14240,13 @@ if(winter && park){
       park.closest(".game")?.classList.remove("start-wide-winter");
     };
     image.addEventListener("error",fallback,{once:true});
-    image.setAttribute("src","assets/startkarta-vinter-ny.webp");
+    image.setAttribute("src","assets/startkarta-vinter-2400x1000.webp");
     park.classList.add("winter-image-ready");
     // Spelplanens bredd bestäms innan första renderingen, aldrig vid bildens load-event.
     const wide=new Image();
     wide.onerror=()=>{park.closest(".game")?.classList.remove("start-wide-winter");window.Mattezoo?.park?.renderParkItems?.();};
     window.matchMedia("(min-width:761px)").addEventListener("change",()=>window.Mattezoo?.park?.renderParkItems?.());
-    wide.src="assets/startkarta-vinter-ny.webp";
+    wide.src="assets/startkarta-vinter-2400x1000.webp";
   }
 }
 })();
