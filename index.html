@@ -2656,6 +2656,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 <link rel="stylesheet" href="percent_change.css" />
 <link rel="stylesheet" href="percent_part_interest.css?v=calc-20261019" />
 <link rel="stylesheet" href="geometry_games.css?v=20261204" />
+<link rel="stylesheet" href="geometry_volume.css?v=20261208" />
 <link rel="stylesheet" href="svampstigen.css" />
 <link rel="stylesheet" href="autumn_geese.css" />
 <link rel="stylesheet" href="november_park.css?v=20261105" />
@@ -4568,6 +4569,17 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 
       if(["geometryPerimeter","geometryArea"].includes(activity.gameId) &&
          activity.type === "four-geometry-round" && Number(activity.questions) === 4){
+        const gameId=activity.gameId;
+        const entry=state.simpleGameStats[gameId] || (state.simpleGameStats[gameId]={rounds:0,correct:0});
+        entry.rounds=Math.max(0,Number(entry.rounds)||0)+1;
+        entry.correct=Math.max(0,Number(entry.correct)||0)+4;
+        storage.saveSimpleGameStats();
+        const rewardNP=config.standardRoundRewardNP;
+        storage.addNaturePoints(rewardNP);
+        return {progress:0,rewarded:true,rewardNP,rounds:entry.rounds,correct:entry.correct,progressionRound:true};
+      }
+
+      if(activity.gameId === "geometryVolume" && activity.type === "four-volume-round" && Number(activity.questions) === 4){
         const gameId=activity.gameId;
         const entry=state.simpleGameStats[gameId] || (state.simpleGameStats[gameId]={rounds:0,correct:0});
         entry.rounds=Math.max(0,Number(entry.rounds)||0)+1;
@@ -13916,6 +13928,7 @@ MZ.cloudStudent={init,login,logout,readCloudState,activeStudent,startAssignment,
 <script src="hitta_det_hela_integration.js?v=unified-20261019"></script>
 <script src="percent_part_interest.js?v=unified-20261019"></script>
 <script src="geometry_games.js?v=20261204-four"></script>
+<script src="geometry_volume.js?v=20261208"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
@@ -13941,6 +13954,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.Mattezoo.games.interest.init();
   window.Mattezoo.games.geometryPerimeter.init();
   window.Mattezoo.games.geometryArea.init();
+  window.Mattezoo.games.geometryVolume.init();
   window.Mattezoo.activity.init();
   window.Mattezoo.cloudParkSync?.init?.();
   window.Mattezoo.cloudStudent.init();
@@ -14099,6 +14113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     interest:["Räntebanken","openInterest"],
     geometryPerimeter:["Omkretsjakten","openGeometryPerimeter"],
     geometryArea:["Areautmaningen","openGeometryArea"],
+    geometryVolume:["Volymverkstan","openGeometryVolume"],
     multiplication:['Multiplikation','openMultiplication'],
     equations:['Ekvationer','openEquations'],
     pow10:['× och ÷ med 10, 100, 1000','openPow10'],
