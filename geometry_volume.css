@@ -1,0 +1,43 @@
+/* Volymverkstan: följer Matteparkens gröna spel- och geometristil. */
+.vol-game .vol-panel{max-width:830px;margin:0 auto;padding:24px}
+.vol-game .trainer-head{gap:16px}
+.vol-game .trainer-head h2{margin:12px 0 6px}
+.vol-game .vol-progress{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#3b5c45;font-size:15px}
+.vol-game .vol-progress strong{font-size:16px}
+.vol-game .vol-track{height:11px;background:#dfe6d6;border:1px solid #becfb2;border-radius:20px;overflow:hidden;margin:12px 0 18px}
+.vol-game .vol-track div{height:100%;background:linear-gradient(90deg,#709c70,#a0bc81);transition:width .25s ease}
+.vol-game .vol-story{max-width:650px;margin:0 auto 10px;text-align:center;font-size:17px;font-weight:650;line-height:1.55;color:#425843}
+.vol-game .vol-panel h3{margin:8px 0 12px;text-align:center;font-size:23px;color:#27432f}
+.vol-game .vol-figure{display:flex;justify-content:center;max-width:560px;margin:0 auto}
+.vol-game .vol-svg{width:min(100%,520px);height:auto;max-height:335px;overflow:visible}
+.vol-game .vol-paper{fill:#fffef7;stroke:#e2dcc7;stroke-width:2}
+.vol-game .vol-front{fill:#d7e8ce;stroke:#466f54;stroke-width:3;stroke-linejoin:round}
+.vol-game .vol-top{fill:#ecf3dc;stroke:#466f54;stroke-width:3;stroke-linejoin:round}
+.vol-game .vol-side{fill:#a8c7a6;stroke:#466f54;stroke-width:3;stroke-linejoin:round}
+.vol-game .vol-back{fill:#e2e8d0;stroke:#466f54;stroke-width:2;stroke-linejoin:round}
+.vol-game .vol-dash{stroke:#ba774e;stroke-width:2.6;stroke-dasharray:6 5}
+.vol-game .vol-angle{fill:none;stroke:#ba774e;stroke-width:2}
+.vol-game .vol-label{fill:#29452f;font-weight:800;font-size:15px;paint-order:stroke;stroke:#fffef7;stroke-width:4px;stroke-linejoin:round}
+.vol-game .vol-note{margin:0 auto 12px;text-align:center;max-width:600px;color:#546655;font-size:14px;line-height:1.5}
+.vol-game .vol-reminder{max-width:670px;margin:0 auto 16px;padding:13px 15px;border-left:5px solid #86a775;background:#edf3e6;border-radius:8px;line-height:1.6;color:#344e39}
+.vol-game .vol-form{max-width:460px;margin:0 auto}
+.vol-game .vol-form>label{display:block;text-align:center;font-weight:800;color:#314a38;margin:10px 0 8px}
+.vol-game .vol-input-row{display:flex;justify-content:center;align-items:center;gap:12px}
+.vol-game .vol-answer{width:205px;max-width:70%;font-size:22px;text-align:center;border:2px solid #91ad91;border-radius:12px;background:#fff;padding:11px;color:#253d2d}
+.vol-game .vol-answer:focus{outline:3px solid #d5e5bb;outline-offset:1px}
+.vol-game .vol-answer.vol-wrong{border-color:#b96250;background:#fff2ee}
+.vol-game .vol-input-row strong{font-size:19px;color:#344a37}
+.vol-game .vol-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:17px auto 10px}
+.vol-game .vol-actions button{min-height:44px}
+.vol-game .vol-feedback{min-height:28px;margin:12px auto;text-align:center;font-weight:800;line-height:1.5}
+.vol-game .vol-error{color:#a24d3c}
+.vol-game .vol-success{color:#427946}
+.vol-game .vol-hint,.vol-game .vol-solution{max-width:630px;margin:10px auto;padding:12px 14px;border-radius:9px;line-height:1.6;color:#34513b}
+.vol-game .vol-hint{background:#fff7e2;border-left:4px solid #d4ae64}
+.vol-game .vol-solution{background:#ecf6e8;border-left:4px solid #91b68c;font-weight:700}
+.vol-game .vol-footnote{font-size:13px;color:#586b59;text-align:center}
+.vol-game .vol-finish{text-align:center;padding:35px 20px}
+.vol-game .vol-finish h3{font-size:28px}
+.vol-game .vol-trophy{font-size:55px}
+.vol-game .vol-reward{font-size:23px;font-weight:900;color:#446e40}
+@media(max-width:600px){.vol-game .vol-panel{padding:16px}.vol-game .vol-panel h3{font-size:20px}.vol-game .vol-story{font-size:15px}.vol-game .vol-label{font-size:16px}.vol-game .vol-svg{max-height:300px}}
