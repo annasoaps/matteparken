@@ -79,7 +79,7 @@
       art+='<line x1="137" y1="93" x2="137" y2="209" class="vol-dash"/>';
       art+='<path d="M137 198h11v11" class="vol-angle"/>';
       art+=label(132,240,"b = "+q.base+" "+u);
-      art+=label(157,171,"h = "+q.triangleHeight+" "+u,"start");
+      art+=label(157,171,"hₜ = "+q.triangleHeight+" "+u,"start");
       art+=label(260,105,"l = "+q.length+" "+u,"start");
     } else {
       art+=polygon("152,85 214,55 260,81 260,138 214,164 152,138","back");
@@ -223,8 +223,8 @@
       +'<p class="vol-story">'+q.story+'</p><h3>Hur stor är figurens volym?</h3>'
       +'<div class="vol-figure">'+illustration(q)+'</div>'
       +'<p class="vol-note">Figuren är inte alltid skalenlig. Svara i '+q.unit+'³. Tänk på skillnaden mellan area ('+q.unit+'²) och volym ('+q.unit+'³).</p>'
-      +'<div class="vol-reminder">📄 <strong>Formel:</strong> V = B × h. B betyder basytans area och h betyder prismats höjd.'
-      +(q.shape==="triangle"?" I bilden är prismats längd markerad med l.":"")+'</div>'
+      +'<div class="vol-reminder">📄 <strong>Formel:</strong> '
+      +(q.shape==="triangle"?"V = B × l. B = triangelns bas × hₜ ÷ 2. hₜ är triangelns höjd och l är prismats längd.":"V = B × h. B betyder basytans area och h betyder prismats höjd.")+'</div>'
       +'<form class="vol-form"><label for="volAnswer">Volym</label><div class="vol-input-row">'
       +'<input id="volAnswer" class="vol-answer" type="text" inputmode="decimal" autocomplete="off" placeholder="Skriv talet" aria-label="Volym i '+q.unit+'³">'
       +'<strong>'+q.unit+'³</strong></div><div class="vol-actions"><button class="primary vol-check" type="submit">Kontrollera</button>'
