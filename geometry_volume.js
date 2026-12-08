@@ -1,4 +1,4 @@
-/* Volymverkstan: kub, rätblock och prismor för Matteparken åk 7. */
+/* Volymverkstan: kub, rätblock och prismor för Matteparken, högstadiet. */
 (() => {
   "use strict";
   const MZ = window.Mattezoo;
@@ -35,7 +35,7 @@
       q.triangleHeight=pick([3,4,5,6,7,8]);
       q.length=pick([3,4,5,6,7,8]);
       q.answer=q.base*q.triangleHeight/2*q.length;
-      q.story="Ett litet växthus har formen av ett triangelprisma. Triangelns bas, triangelns höjd och prismats längd är markerade.";
+      q.story="Ett litet växthus har formen av ett triangelprisma. Triangelns bas, triangelns höjd och prismats höjd (avståndet mellan trianglarna) är markerade.";
     } else {
       q.baseArea=pick([12,16,18,20,24,30,36,40,48]);
       q.height=pick([3,4,5,6,8,10]);
@@ -80,7 +80,7 @@
       art+='<path d="M137 198h11v11" class="vol-angle"/>';
       art+=label(132,240,"b = "+q.base+" "+u);
       art+=label(157,171,"hₜ = "+q.triangleHeight+" "+u,"start");
-      art+=label(260,105,"l = "+q.length+" "+u,"start");
+      art+=label(260,105,"h = "+q.length+" "+u,"start");
     } else {
       art+=polygon("152,85 214,55 260,81 260,138 214,164 152,138","back");
       art+=polygon("106,115 168,89 214,55 152,85","top");
@@ -96,15 +96,15 @@
   }
   function calculation(q){
     const u=q.unit+"³";
-    if(q.shape==="cube")return "V = a × a × a = "+q.a+" × "+q.a+" × "+q.a+" = "+q.answer+" "+u;
-    if(q.shape==="cuboid")return "V = l × b × h = "+q.length+" × "+q.width+" × "+q.height+" = "+q.answer+" "+u;
-    if(q.shape==="triangle")return "B = "+q.base+" × "+q.triangleHeight+" ÷ 2 = "+(q.base*q.triangleHeight/2)+" "+q.unit+"². V = B × l = "+(q.base*q.triangleHeight/2)+" × "+q.length+" = "+q.answer+" "+u;
+    if(q.shape==="cube")return "B = "+q.a+" × "+q.a+" = "+q.a*q.a+" "+q.unit+"². V = B × h = "+q.a*q.a+" × "+q.a+" = "+q.answer+" "+u;
+    if(q.shape==="cuboid")return "B = "+q.length+" × "+q.width+" = "+q.length*q.width+" "+q.unit+"². V = B × h = "+q.length*q.width+" × "+q.height+" = "+q.answer+" "+u;
+    if(q.shape==="triangle")return "B = "+q.base+" × "+q.triangleHeight+" ÷ 2 = "+(q.base*q.triangleHeight/2)+" "+q.unit+"². V = B × h = "+(q.base*q.triangleHeight/2)+" × "+q.length+" = "+q.answer+" "+u;
     return "V = B × h = "+q.baseArea+" × "+q.height+" = "+q.answer+" "+u;
   }
   function hintText(q){
-    if(q.shape==="cube")return "En kub har tre lika stora mått. Multiplicera kantlängden med sig själv tre gånger.";
+    if(q.shape==="cube")return "Börja med den kvadratiska basytan: B = sida × sida. Multiplicera sedan basytans area med kubens höjd.";
     if(q.shape==="cuboid")return "Räkna basytan: längd × bredd. Multiplicera sedan med höjden.";
-    if(q.shape==="triangle")return "Börja med triangelns area: bas × triangelns höjd ÷ 2. Multiplicera sedan med prismats längd.";
+    if(q.shape==="triangle")return "Börja med triangelns area: bas × triangelns höjd ÷ 2. Multiplicera sedan med prismats höjd, alltså avståndet mellan trianglarna.";
     return "Basyta B är redan uträknad. Använd V = B × h.";
   }
   function updateCones(){
@@ -224,7 +224,7 @@
       +'<div class="vol-figure">'+illustration(q)+'</div>'
       +'<p class="vol-note">Figuren är inte alltid skalenlig. Svara i '+q.unit+'³. Tänk på skillnaden mellan area ('+q.unit+'²) och volym ('+q.unit+'³).</p>'
       +'<div class="vol-reminder">📄 <strong>Formel:</strong> '
-      +(q.shape==="triangle"?"V = B × l. B = triangelns bas × hₜ ÷ 2. hₜ är triangelns höjd och l är prismats längd.":"V = B × h. B betyder basytans area och h betyder prismats höjd.")+'</div>'
+      +(q.shape==="triangle"?"V = B × h. B = triangelns bas × hₜ ÷ 2. hₜ är triangelns höjd och h är avståndet mellan prismats basytor.":"V = B × h. B betyder basytans area och h betyder prismats höjd.")+'</div>'
       +'<form class="vol-form"><label for="volAnswer">Volym</label><div class="vol-input-row">'
       +'<input id="volAnswer" class="vol-answer" type="text" inputmode="decimal" autocomplete="off" placeholder="Skriv talet" aria-label="Volym i '+q.unit+'³">'
       +'<strong>'+q.unit+'³</strong></div><div class="vol-actions"><button class="primary vol-check" type="submit">Kontrollera</button>'
