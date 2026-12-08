@@ -21,7 +21,7 @@
   if(month>=10||month<=2){
     document.documentElement.classList.add("start-winter-season");
     const preload=document.createElement("link");
-    preload.rel="preload";preload.as="image";preload.href="assets/startkarta-vinter-bred.webp";
+    preload.rel="preload";preload.as="image";preload.href="assets/startkarta-vinter-ny.webp";
     preload.media="(min-width:761px)";document.head.appendChild(preload);
   }
 })();
@@ -2690,39 +2690,27 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   .game > .map-east-arrow{right:4px;top:calc(50% - 5px)}
 }
 
-/* Den breda vinterbilden ligger bakom den befintliga spelplanen.
-   Vänsterskogen är dekorativ. Sparade koordinater ändras inte. */
-@media (min-width:761px){
-  .game.start-wide-winter{
-    --wide-map-width:min(92vw,calc((100dvh - 122px) * 1794 / 876));
-    --wide-map-height:calc(var(--wide-map-width) * 876 / 1794);
-  }
-  .game.start-wide-winter::before{
-    content:"";position:absolute;pointer-events:none;
-    width:var(--wide-map-width);height:var(--wide-map-height);
-    left:50%;top:calc(50% + 3px);transform:translate(-50%,-50%);
-    background:url("assets/startkarta-vinter-bred.webp") center / 100% 100% no-repeat;
-  }
+/* New winter map: one shared background and coordinate surface. */
+@media (min-width:761px), (orientation:landscape){
   .game.start-wide-winter > .park{
-    width:calc(var(--wide-map-width) * .828);
-    height:var(--wide-map-height);aspect-ratio:auto;
-    margin-left:calc(var(--wide-map-width) * .172);
-    background:transparent;
+    width:min(98vw,calc((100dvh - 122px) * 3));
+    height:auto;aspect-ratio:3/1;min-width:0;min-height:0;
+    margin:0;align-self:center;justify-self:center;overflow:hidden;
   }
-  .game.start-wide-winter > .park .park-background{opacity:0}
-  /* Förläng de västra habitaten över den nya skogen. Den gamla
-     koordinatytan bevaras matematiskt i place/render-funktionerna. */
-  .game.start-wide-winter > .park{overflow:visible}
-  .game.start-wide-winter > .park .northwest-zone,
-  .game.start-wide-winter > .park .southwest-zone{
-    left:calc(-.172 / .828 * 100%);width:calc(50% + .172 / .828 * 100%);
-  }
-
 }
-@media (min-width:761px) and (max-width:980px){
-  .game.start-wide-winter{--wide-map-width:min(92vw,calc((max(720px,100dvh) - 122px) * 1794 / 876))}
+@media (max-width:760px) and (orientation:landscape){
+  .game.start-wide-winter > .park{width:min(98vw,calc((100dvh - 126px) * 3))}
 }
-
+.game.start-wide-winter .park .park-background{object-fit:fill;opacity:1}
+.game.start-wide-winter .park .northwest-zone,
+.game.start-wide-winter .park .southwest-zone{left:2%;right:auto;width:47%;height:44%}
+.game.start-wide-winter .park .northeast-zone,
+.game.start-wide-winter .park .southeast-zone{right:2%;left:auto;width:47%;height:44%}
+.game.start-wide-winter .park .northwest-zone,
+.game.start-wide-winter .park .northeast-zone{top:4%;bottom:auto}
+.game.start-wide-winter .park .southwest-zone,
+.game.start-wide-winter .park .southeast-zone{bottom:4%;top:auto}
+.game.start-wide-winter .park .house-wrap.pixel-office-wrap{left:50%;top:calc(50% - 50px)}
 
 /* Vinterutsikt i parkkontorets interiör, ovanpå de befintliga glasrutorna. */
 .office-interior-winter{display:none;position:absolute;inset:0;pointer-events:none;z-index:2}
@@ -8247,10 +8235,10 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     return ghost;
   }
 
-  // Legacy x=0..100 refers to the original western zone. The added
-  // forest uses negative x; existing objects retain their saved coordinates.
+  // Preserve legacy western coordinates (including negative x) using an invertible
+  // display conversion inside the new full-size habitat. No saved data migration.
   const westZone=id=>id==="southwest"||id==="northwest";
-  const wideWest=id=>westZone(id)&&$(".game")?.classList.contains("start-wide-winter")&&window.matchMedia("(min-width:761px)").matches;
+  const wideWest=id=>westZone(id)&&$(".game")?.classList.contains("start-wide-winter");
   const westExtra=(.172/.828+.045)/.455*100;
   const displayZoneX=(id,x)=>wideWest(id)?(Number(x)+westExtra)/(100+westExtra)*100:westZone(id)?Math.max(3,Number(x)):Number(x);
   const savedZoneX=(id,x)=>wideWest(id)?Number(x)*(100+westExtra)/100-westExtra:Number(x);
@@ -8277,7 +8265,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     const r=park.getBoundingClientRect();
     // Mobilpilot: kompensera för zoomning när ett föremål flyttas.
     const factor=r.width / park.offsetWidth || 1;
-    const minX=wideWest("southwest")?-park.offsetWidth*.172/.828:0;
+    const minX=0;
     const x=Math.max(minX,Math.min(park.offsetWidth,(point.clientX-r.left)/factor));
     const y=Math.max(0,Math.min(park.offsetHeight,(point.clientY-r.top)/factor));
     placementGhost.style.left=`${x}px`;
@@ -14253,15 +14241,16 @@ if(winter && park){
       image.removeEventListener("error",fallback);
       image.setAttribute("src",original);
       park.classList.remove("winter-image-ready");
+      park.closest(".game")?.classList.remove("start-wide-winter");
     };
     image.addEventListener("error",fallback,{once:true});
-    image.setAttribute("src","assets/startkarta-winter-illustrated.avif");
+    image.setAttribute("src","assets/startkarta-vinter-ny.webp");
     park.classList.add("winter-image-ready");
     // Spelplanens bredd bestäms innan första renderingen, aldrig vid bildens load-event.
     const wide=new Image();
     wide.onerror=()=>{park.closest(".game")?.classList.remove("start-wide-winter");window.Mattezoo?.park?.renderParkItems?.();};
     window.matchMedia("(min-width:761px)").addEventListener("change",()=>window.Mattezoo?.park?.renderParkItems?.());
-    wide.src="assets/startkarta-vinter-bred.webp";
+    wide.src="assets/startkarta-vinter-ny.webp";
   }
 }
 })();
