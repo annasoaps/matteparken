@@ -179,7 +179,7 @@ async function getQuestion(){
  host.append(header,text,grid,fb);$("kkStage").replaceChildren(host);
  }catch(e){t("kkStudentStatus",e.message);}
 }
-const labels={percentConvert:"Procent och decimal",sharePart:"Beräkna andelen",percentChange:"Beräkna förändring",percentPart:"Beräkna delen",whole:"Beräkna det hela",fractionDecimal:"Bråk och decimal",multiplication:"Multiplikation",equations:"Ekvationer",pow10:"Tiopotenser",interest:"Ränta",unitConvert:"Enhetsomvandling",prefixMatch:"Prefix",statistics:"Statistik",fractionArithmetic:"Räkna med bråk",scientificNotation:"Grundpotensform"};
+const labels={percentConvert:"Procent och decimal",sharePart:"Beräkna andelen",percentChange:"Beräkna förändring",percentPart:"Beräkna delen",whole:"Beräkna det hela",fractionDecimal:"Bråk och decimal",multiplication:"Multiplikation",equations:"Ekvationer",pow10:"Tiopotenser",interest:"Ränta",unitConvert:"Enhetsomvandling",prefixMatch:"Prefix",statistics:"Statistik",fractionArithmetic:"Räkna med bråk",scientificNotation:"Grundpotensform",geometryPerimeter:"Omkretsjakten",geometryArea:"Areautmaningen",geometryVolume:"Volymverkstan"};
 function label(id){return labels[id]||id;}
 async function answer(choice){
  if(!question||pending)return;pending=true;
