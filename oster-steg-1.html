@@ -201,7 +201,7 @@
 /* Belöningskortet ligger över luckorna och väntar på elevens bekräftelse. */
 #calendarResult[hidden]{display:none!important}
 #calendarResult:not([hidden]){
-  position:absolute;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);
+  position:fixed;z-index:90;left:50%;top:50%;max-height:92dvh;overflow:auto;transform:translate(-50%,-50%);
   width:min(390px,calc(100% - 32px));box-sizing:border-box;
   background:#fff8e6;border:4px solid #6f805f;border-radius:16px;
   padding:22px;text-align:center;box-shadow:0 10px 0 #43584355,0 0 0 100vmax #23392d70;
@@ -240,7 +240,16 @@
 #eastItemActionText,#eastCancelAction{display:none!important}
 #eastReturnItem{pointer-events:auto;padding:7px 12px;font-size:14px;border:2px solid #78866a;background:#fff9e7;color:#354d3c;box-shadow:0 3px 0 #536a5640}
 </style>
-</head>
+<style>
+.calendar-door.opened .door-front{visibility:hidden}
+.calendar-door.opened .door-inside{animation:reveal .35s ease-out}
+@keyframes reveal{from{transform:perspective(250px) rotateY(-80deg)}}
+.calendar-door:disabled:not(.opened){filter:grayscale(.85);opacity:.64}
+.door-inside img{position:absolute;width:90%;height:90%;object-fit:contain}
+#calendarRewardIcon img{width:min(136px,24vh)}
+.calendar-door small{position:absolute;bottom:0;right:0;background:#493122;color:white;border-radius:4px;padding:2px 4px;font:bold 12px system-ui}
+@media(prefers-reduced-motion:reduce){.calendar-door.opened .door-inside{animation:none}}
+</style></head>
 <body>
   <main class="game" aria-label="Matteparken Öster steg 1">
     <header class="topbar"><div class="brand"><span>🌿</span><span>Matteparken</span></div><div class="pill">🌰 <span id="eastCones">…</span> kottar</div><div class="pill badge-pill">🏅 <span id="eastBadges">…</span> Parkmärken</div><div class="pill">📅 <span id="eastDate">—</span> · 🌱 Parkdag <span id="eastDay">…</span></div></header>
@@ -338,6 +347,21 @@
       let calendarData=null,calendarBusy=false;
       const foot=document.getElementById("calendarFootNote");
       const rewardIcons={winterSnowLantern:"🕯️",winterSnowman:"⛄",winterGiftStack:"🎁",winterMiniTree:"🎄",winterKickSled:"🛷",winterLantern:"🏮",winterStringLights:"✨",winterIceFishing:"🎣",winterGarland:"🎀",winterFireBasket:"🔥",cones:"🌰"};
+      function showSprite(target,claim){
+        const type=claim.reward_type;
+        target.textContent="🎁";
+        if(!Object.hasOwn(rewardNames,type))return;
+        const img=new Image();
+        img.alt="";
+        img.onerror=()=>img.replaceWith(rewardIcons[type]);
+        img.src=type==="cones"?"assets/forest/pinecone_pile.svg":"assets/christmas/advent/"+type+".png";
+        target.replaceChildren(img);
+        if(target.classList.contains("door-inside")){
+          const label=document.createElement("small");
+          label.textContent=claim.day;
+          target.append(label);
+        }
+      }
       let shownRewardDay=null, rewardDismissed=false, rewardDoor=null;
       const rewardClose=document.getElementById("calendarRewardClose");
       const rewardLabel=claim=>claim.reward_type==="cones"?claim.reward_amount+" kottar":(rewardNames[claim.reward_type]||"Vinterdekoration");
@@ -345,14 +369,14 @@
         if(update&&(rewardDismissed||shownRewardDay!==claim.day||result.hidden))return;
         if(!update){shownRewardDay=claim.day;rewardDismissed=false;}
         document.getElementById("calendarResultTitle").textContent="Lucka "+claim.day+" • "+(revisit?"Din tidigare belöning":"Du fick!");
-        document.getElementById("calendarRewardIcon").textContent=rewardIcons[claim.reward_type]||"🎁";
+        showSprite(document.getElementById("calendarRewardIcon"),claim);
         document.getElementById("calendarRewardName").textContent=rewardLabel(claim);
         document.getElementById("calendarResultMessage").textContent=claim.reward_type==="cones"?(revisit?"Kottarna lades till ditt saldo när du öppnade luckan.":"Kottarna har lagts till ditt saldo."):claim.delivered?(revisit?"Dekorationen levererades till ditt parkförråd när du fick den.":"Du hittar dekorationen i parkförrådet. Där kan du välja den och placera den på sjön."):"Gåvan är sparad på ditt elevkonto och väntar på att hämtas till parkförrådet.";
-        result.hidden=false;
+        grid.inert=true;result.hidden=false;
         if(!update)rewardClose.focus();
       }
       rewardClose.addEventListener("click",()=>{
-        result.hidden=true;rewardDismissed=true;
+        grid.inert=false;result.hidden=true;rewardDismissed=true;
         const door=grid.querySelector('[data-day="'+shownRewardDay+'"]');
         if(door&&!door.disabled)door.focus();
         else document.getElementById("calendarCloseBtn").focus();
@@ -363,19 +387,19 @@
         for(let day=1;day<=24;day++){
           const door=document.createElement("button");door.type="button";door.className="calendar-door";door.dataset.day=String(day);
           const claim=claims.get(day);
-          const inside=document.createElement("span");inside.className="door-inside";inside.textContent=claim?(rewardIcons[claim.reward_type]||"🎁"):"🎁";
+          const inside=document.createElement("span");inside.className="door-inside";if(claim)showSprite(inside,claim);
           const front=document.createElement("span");front.className="door-front";
           const number=document.createElement("span");number.className="door-number";number.textContent=String(day);
           const holly=document.createElement("span");holly.className="door-holly";holly.textContent="🌿";
           const knob=document.createElement("span");knob.className="door-knob";
           front.append(number,holly,knob);door.append(inside,front);
-          if(claim)door.classList.add("opened");
+          if(claim){door.classList.add("opened");if(day!==shownRewardDay||rewardDismissed)inside.style.animation="none";}
           const available=Boolean(calendarData?.ok && day<=calendarData.available);
-          door.disabled=calendarBusy||!available;
+          door.disabled=calendarBusy||(!claim&&!available);
           door.setAttribute("aria-label","Lucka "+day+(claim?", redan öppnad: "+rewardLabel(claim):available?", öppna":", låst"));
           door.title=door.getAttribute("aria-label");
           door.addEventListener("click",async()=>{
-            if(calendarBusy)return;
+            if(calendarBusy||!result.hidden)return;
             if(claim){showDoorResult(claim,{revisit:true});return;}
             calendarBusy=true;drawCalendar();
             try{
@@ -404,7 +428,7 @@
         }
       }
       async function paintCalendar(){
-        result.hidden=true;shownRewardDay=null;rewardDismissed=true;calendarData=null;drawCalendar();
+        grid.inert=false;result.hidden=true;shownRewardDay=null;rewardDismissed=true;calendarData=null;drawCalendar();
         foot.textContent="Hämtar dina luckor …";
         try{
           await window.osterAdventReady;
@@ -458,7 +482,7 @@
         else if(showCalendar){paintCalendar();}
         else{title.textContent=entries[el.dataset.christmas].title;message.textContent=entries[el.dataset.christmas].message;}
         d.classList.add("open");d.setAttribute("aria-hidden","false");
-        close.focus();
+        if(showCalendar)document.getElementById("calendarCloseBtn").focus();else close.focus();
       }));
       tryBtn.addEventListener("click",()=>{
         const pool=[...items];
@@ -635,6 +659,6 @@
       fit();
     })();
   </script>
-  <script src="east_placement.js?v=20261203-storage"></script>
+  <script src="east_placement.js?v=20261213-advent"></script>
 </body>
 </html>
