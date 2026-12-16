@@ -1081,6 +1081,23 @@ body[data-park-motion="off"] .wildlife-visitor.squirrel .frame-1{opacity:1!impor
 @keyframes biteRipple{0%{transform:translate(-50%,-50%) scale(.4);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
 @media(max-width:520px){.fishing-modal{padding:18px 15px}.fishing-water-card{min-height:205px;padding-left:12px;padding-right:12px}.fishing-answer-row{flex-direction:column}.fishing-answer{width:190px}.fishing-actions{align-items:stretch;flex-direction:column}.fishing-catches{flex-direction:column;gap:2px}.fishing-title-row h2{font-size:24px}}
 
+.ice-mode .fishing-water-card{background:#dceffa url("assets/ice/lake.webp") center top/100% 160px no-repeat;border-color:#446581;padding:164px 6px 6px}
+.ice-mode .fishing-water-card:before,.ice-mode .fishing-water-card:after,.ice-mode .fishing-reeds{display:none}
+.ice-mode .fishing-scene-copy{background:#f9fdff;color:#193958;border-color:#adc9de;width:100%;padding:7px}
+.ice-mode .fishing-bobber,.ice-mode .fishing-ripple{left:50%}
+.ice-mode .fishing-line{transform:none;height:102px}
+.ice-mode .fishing-fish-shadow{top:86px;color:#001a32}
+.ice-mode .fishing-title-icon{background:#e2f6ff;border-color:#709bb5}
+.ice-mode .fishing-modal{background:#f2faff}
+@media(max-width:480px){.ice-mode .fishing-water-card{background-size:120% 160px}}
+#iceBook{margin:14px auto;padding:14px;background:#edf7fc;border:2px solid #7998a8;border-radius:14px;color:#213e53;max-width:760px;text-align:left}
+#iceBook summary{font-weight:bold;cursor:pointer;font-size:18px}
+#iceCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+#iceCards article{padding:10px;background:white;border-radius:10px;border:1px solid #bad2df;display:flex;flex-direction:column;gap:7px;line-height:1.35}
+#iceCards img,#iceCards b{height:74px;width:100%;object-fit:contain;display:grid;place-items:center;font-size:35px;color:#56788b}
+#iceCards select,#iceCards button{width:100%;padding:8px 4px;font:bold 14px system-ui;color:#12344b;background:#deeff9;border:1px solid #86aabc;border-radius:7px;cursor:pointer}
+#iceCards button:disabled{opacity:.6}
+#iceShelves{margin:10px 0;font-weight:bold;font-size:14px}
 /* Habitatprogression v0.1 */
 .badge-pill{background:#fff4c9}
 .northwest-zone{left:4.5%;top:5%;bottom:auto;width:45.5%;height:41%}
@@ -3920,6 +3937,9 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       <button class="close" data-close="catalogModal">×</button>
       <h2>📦 Beställningskatalogen</h2>
       <p>Beställ saker till parken med kottar. Efter en kort stund kommer beställningen till Parkposten vid dörren. Fröpåsar och dekorationslådor flyttas sedan till Överraskningar tills du vill öppna dem.</p>
+      <details id="iceBook"><summary>❄️ Vinterfiskar <span id="iceCount"></span></summary>
+<p>Fånga fiskarna i pimpelhålet. Du kan visa samma art både i akvariet och på en plakett.</p>
+<div id="iceShelves"></div><div id="iceCards"></div></details>
       <div class="catalog-order-feedback" id="catalogOrderFeedback" role="status" aria-live="polite"></div>
       <div style="margin:14px 0 18px;padding:14px;border:2px dashed #b7a276;border-radius:10px;background:#fffaf0">
         <strong>🎟️ Lös in kod</strong>
@@ -4264,7 +4284,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   if(!state.fishing || typeof state.fishing !== "object" || Array.isArray(state.fishing)) state.fishing = {};
   if(!state.fishing.catches || typeof state.fishing.catches !== "object" || Array.isArray(state.fishing.catches)) state.fishing.catches = {};
   if(!state.fishing.records || typeof state.fishing.records !== "object" || Array.isArray(state.fishing.records)) state.fishing.records = {};
-  const fishingSpeciesIds=["roach","perch","whitebream","rudd","crucian","bream","mirrorcarp","tench","burbot","pike","zander","eel","mystery"];
+  const fishingSpeciesIds=["roach","perch","whitebream","rudd","crucian","bream","mirrorcarp","tench","burbot","pike","zander","eel","mystery","smelt","whitefish","trout","grayling","char","aurora","ruffe","vendace","rainbow","stickleback","sunKoi","crystal"];
   fishingSpeciesIds.forEach((fishId) => {
     state.fishing.catches[fishId] = Math.max(0, Number(state.fishing.catches[fishId]) || 0);
     state.fishing.records[fishId] = Math.max(0, Number(state.fishing.records[fishId]) || 0);
@@ -6497,7 +6517,21 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   const fishingSessionLimit = 15;
   const fishingCooldownMs = 10 * 60 * 1000;
   const mysteryFishSprite = "assets/asset_008_ef0a5fe1dabc4bbf.svg";
+  let iceFishing=false;
   const fishingSpecies = Object.freeze({
+    smelt:{"id": "smelt", "name": "Nors", "ice": true, "chanceWeight": 21, "rarity": "Vanlig", "sprite": "assets/ice/smelt.webp", "minGrams": 10, "commonGrams": 45, "maxGrams": 120, "guideText": "En liten, silverblank stimfisk som kan lukta gurka.", "hint": "Pimpla genom hålet i isen. En liten, silverblank stimfisk som kan lukta gurka."},
+    whitefish:{"id": "whitefish", "name": "Sik", "ice": true, "chanceWeight": 16, "rarity": "Vanlig", "sprite": "assets/ice/whitefish.webp", "minGrams": 150, "commonGrams": 800, "maxGrams": 3200, "guideText": "Siken har silverfärgade fjäll och en liten fettfena nära stjärten.", "hint": "Pimpla genom hålet i isen. Siken har silverfärgade fjäll och en liten fettfena nära stjärten."},
+    trout:{"id": "trout", "name": "Öring", "ice": true, "chanceWeight": 11, "rarity": "Ganska vanlig", "sprite": "assets/ice/trout.webp", "minGrams": 180, "commonGrams": 1400, "maxGrams": 6000, "guideText": "Prickarna på öringens sidor bildar ett eget mönster hos varje fisk.", "hint": "Pimpla genom hålet i isen. Prickarna på öringens sidor bildar ett eget mönster hos varje fisk."},
+    grayling:{"id": "grayling", "name": "Harr", "ice": true, "chanceWeight": 8, "rarity": "Ovanlig", "sprite": "assets/ice/grayling.webp", "minGrams": 120, "commonGrams": 650, "maxGrams": 1800, "guideText": "Den stora ryggfenan ser ut som ett färgglatt segel.", "hint": "Pimpla genom hålet i isen. Den stora ryggfenan ser ut som ett färgglatt segel."},
+    char:{"id": "char", "name": "Röding", "ice": true, "chanceWeight": 4.5, "rarity": "Sällsynt", "sprite": "assets/ice/char.webp", "minGrams": 150, "commonGrams": 1100, "maxGrams": 4500, "guideText": "Rödingen trivs i kallt vatten. Fenorna har ljusa framkanter.", "hint": "Pimpla genom hålet i isen. Rödingen trivs i kallt vatten. Fenorna har ljusa framkanter."},
+    aurora:{"id": "aurora", "name": "Norrskensfisk", "ice": true, "chanceWeight": 1, "rarity": "Mystisk", "sprite": "assets/ice/aurora.webp", "minGrams": 500, "commonGrams": 2400, "maxGrams": 9000, "guideText": "En sagofisk från Matteparken. När den vänder sig lyser hela vakens kant i grönt.", "hint": "Pimpla genom hålet i isen. En ovanlig glimt av norrsken väntar under isen."},
+
+    ruffe:{"id": "ruffe", "name": "Gärs", "ice": true, "chanceWeight": 15, "rarity": "Vanlig", "sprite": "assets/ice/ruffe.webp", "minGrams": 10, "commonGrams": 55, "maxGrams": 180, "guideText": "En liten prickig släkting till abborren med taggig ryggfena.", "hint": "Pimpla genom hålet i isen. En liten prickig släkting till abborren med taggig ryggfena."},
+    vendace:{"id": "vendace", "name": "Siklöja", "ice": true, "chanceWeight": 12, "rarity": "Ganska vanlig", "sprite": "assets/ice/vendace.webp", "minGrams": 15, "commonGrams": 85, "maxGrams": 300, "guideText": "En smal silverfisk med en underkäke som sticker fram.", "hint": "Pimpla genom hålet i isen. En smal silverfisk med en underkäke som sticker fram."},
+    rainbow:{"id": "rainbow", "name": "Regnbåge", "ice": true, "chanceWeight": 5, "rarity": "Ovanlig", "sprite": "assets/ice/rainbow.webp", "minGrams": 250, "commonGrams": 1800, "maxGrams": 6500, "guideText": "Ett rosa band löper längs sidan och stjärten är full av mörka prickar.", "hint": "Pimpla genom hålet i isen. Ett rosa band löper längs sidan och stjärten är full av mörka prickar."},
+    stickleback:{"id": "stickleback", "name": "Storspigg", "ice": true, "chanceWeight": 4, "rarity": "Ovanlig", "sprite": "assets/ice/stickleback.webp", "minGrams": 2, "commonGrams": 5, "maxGrams": 12, "guideText": "Tre vassa taggar sitter framför ryggfenan. Under leken blir hanen röd på strupen.", "hint": "Pimpla genom hålet i isen. Tre vassa taggar sitter framför ryggfenan. Under leken blir hanen röd på strupen."},
+    sunKoi:{"id": "sunKoi", "name": "Solkoi", "ice": true, "chanceWeight": 2, "rarity": "Sällsynt", "sprite": "assets/ice/sunKoi.webp", "minGrams": 450, "commonGrams": 2400, "maxGrams": 8000, "guideText": "En sagokarp från Matteparken med fjäll som glimmar som vintersolen.", "hint": "Pimpla genom hålet i isen. En sagokarp från Matteparken med fjäll som glimmar som vintersolen."},
+    crystal:{"id": "crystal", "name": "Kristallfisk", "ice": true, "chanceWeight": 0.5, "rarity": "Mystisk", "sprite": "assets/ice/crystal.webp", "minGrams": 120, "commonGrams": 1250, "maxGrams": 4400, "guideText": "En sagofisk med fenor av iskristall. Leta efter snöflingorna på sidan.", "hint": "Pimpla genom hålet i isen. En sagofisk med fenor av iskristall. Leta efter snöflingorna på sidan."},
     roach:{id:"roach",name:"Mört",chanceWeight:28,rarity:"Vanlig",sprite:"assets/asset_009_0acf7f453fafef11.png",minGrams:35,commonGrams:260,maxGrams:700,guideText:"En pigg liten stimfisk som gärna hugger snabbt nära strandkanten.",hint:"En vanlig fisk som ofta blir den första fångsten vid bryggan."},
     perch:{id:"perch",name:"Abborre",chanceWeight:20,rarity:"Vanlig",sprite:"assets/asset_010_4d934d32860a6f71.png",minGrams:60,commonGrams:650,maxGrams:2200,guideText:"Taggig rygg och vaksamma ögon – abborren gillar snabba napp.",hint:"Den här randiga jägaren dyker upp ganska ofta i sjön."},
     whitebream:{id:"whitebream",name:"Björkna",chanceWeight:14,rarity:"Ganska vanlig",sprite:"assets/asset_011_af68fed0e2a7b71f.png",minGrams:45,commonGrams:320,maxGrams:900,guideText:"Björknan är silverblank och lite försiktigare än de vanligaste fiskarna.",hint:"En silverblank fisk som dyker upp då och då vid bryggan."},
@@ -6514,7 +6548,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   });
 
   function chooseFishingSpecies(){
-    const entries=Object.values(fishingSpecies);
+    const entries=Object.values(fishingSpecies).filter(fish=>Boolean(fish.ice)===iceFishing);
     const total=entries.reduce((sum,fish)=>sum+fish.chanceWeight,0);
     let roll=Math.random()*total;
     for(const fish of entries){
@@ -6538,7 +6572,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       const centered=(Math.random()+Math.random()+Math.random())/3;
       grams=min+(common-min)*centered;
     }
-    const step=grams<1000?5:10;
+    const step=max<50?1:grams<1000?5:10;
     return Math.max(min,Math.min(max,Math.round(grams/step)*step));
   }
 
@@ -8150,6 +8184,42 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     confirmCatalogOrder(button,item.name,{compact:isTutorialBirdhouse});
   }
 
+  function renderIceBook(){
+    const fishList=Object.values(fishingSpecies).filter(f=>f.ice);
+    const aq=fishingAquariumSlots(), plaques=fishingTrophySlots();
+    const count=fishList.filter(f=>state.fishing.catches[f.id]>0).length;
+    $("#iceCount").textContent=count+" av "+fishList.length;
+    $("#iceShelves").textContent="Akvarium "+aq.filter(Boolean).length+"/3 · Plaketter "+plaques.filter(Boolean).length+"/6";
+    const grid=$("#iceCards");
+    grid.replaceChildren();
+    for(const fish of fishList){
+      const id=fish.id, card=document.createElement("article");
+      grid.appendChild(card);
+      if(!(state.fishing.catches[id]>0)){
+        card.innerHTML='<b>?</b><strong>'+fish.rarity+'</strong><small>'+fish.hint+'</small>';
+        continue;
+      }
+      const chosen=aq.includes(id), full=!aq.includes(null)&&!chosen;
+      card.innerHTML=`<img alt="" src="${fish.sprite}"><strong>${fish.name}</strong><small>${fish.rarity} · Rekord ${formatFishingWeight(state.fishing.records[id])}</small>
+        <button type="button" ${full?"disabled":""}>${chosen?"Ta ur akvariet":full?"Akvariet är fullt":"Visa i akvariet"}</button>
+        <select aria-label="Plakett för ${fish.name}"><option value="">Välj plakett</option></select>`;
+      const button=card.querySelector("button"), select=card.querySelector("select");
+      button.onclick=()=>{
+        if(chosen)removeAquariumFish(id);else setAquariumFish(id);
+        renderIceBook();
+      };
+      plaques.forEach((value,i)=>{
+        const option=new Option((i+1)+" · "+(value===id?"Visas här":value?"Ersätt "+fishingSpecies[value].name:"Ledig"),String(i));
+        select.add(option);
+        if(value===id)select.value=String(i);
+      });
+      select.onchange=()=>{
+        if(select.value===""){select.value=plaques.includes(id)?String(plaques.indexOf(id)):"";return;}
+        setFishOnTrophySlot(Number(select.value),id);
+        renderIceBook();
+      };
+    }
+  }
   function renderCatalogDirectList(){
     const list=$("#catalogDirectList");
     if(!list) return;
@@ -8498,7 +8568,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       const remaining=fishingCooldownRemainingMs();
       if(remaining <= 0){
         if(fishingCooldownTicker){ clearInterval(fishingCooldownTicker); fishingCooldownTicker=null; }
-        setFishingIdle("Fiskarna är tillbaka. Kasta ut linan!");
+        setFishingIdle(iceFishing?"Fiskarna är tillbaka. Sänk ner pirken!":"Fiskarna är tillbaka. Kasta ut linan!");
         return;
       }
       if($("#fishingHint")) $("#fishingHint").textContent=`Fiskarna nappar igen om ${formatFishingCooldown(remaining)}.`;
@@ -8514,7 +8584,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     if($("#fishingSessionCatchLimit")) $("#fishingSessionCatchLimit").textContent = String(fishingSessionLimit);
   }
 
-  function setFishingIdle(message="Kasta ut linan och vänta på napp."){
+  function setFishingIdle(message=iceFishing?"Sänk ner pirken och vänta på napp.":"Kasta ut linan och vänta på napp."){
     clearFishingTimers();
     fishingQuestion=null;
     const water=$(".fishing-water-card");
@@ -8530,7 +8600,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     }else{
       if($("#fishingStatus")) $("#fishingStatus").textContent=message;
       if($("#fishingHint")) $("#fishingHint").textContent="När det nappar får du 5 sekunder på dig att svara.";
-      if($("#fishCastBtn")){ $("#fishCastBtn").disabled=false; $("#fishCastBtn").textContent="🎣 Kasta ut"; }
+      if($("#fishCastBtn")){ $("#fishCastBtn").disabled=false; $("#fishCastBtn").textContent=iceFishing?"🎣 Sänk ner pirken":"🎣 Kasta ut"; }
     }
     if($("#fishingTimerFill")) $("#fishingTimerFill").style.width="100%";
     if($("#fishingTimeText")) $("#fishingTimeText").textContent="5,0 s";
@@ -8611,7 +8681,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     fishingQuestion=null;
     if($("#fishCastBtn")){
       $("#fishCastBtn").disabled=fishingLimitReached();
-      $("#fishCastBtn").textContent=fishingLimitReached() ? "🎣 Fiskepaus" : "🎣 Kasta igen";
+      $("#fishCastBtn").textContent=fishingLimitReached() ? "🎣 Fiskepaus" : iceFishing?"🎣 Pimpla igen":"🎣 Kasta igen";
     }
     updateFishingCatchUI();
     if(fishingLimitReached()) startFishingCooldownTicker();
@@ -8671,7 +8741,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     const water=$(".fishing-water-card");
     water?.classList.remove("bite");
     water?.classList.add("waiting");
-    if($("#fishingStatus")) $("#fishingStatus").textContent="Linan är ute...";
+    if($("#fishingStatus")) $("#fishingStatus").textContent=iceFishing?"Pirken glittrar under isen …":"Linan är ute...";
     if($("#fishingHint")) $("#fishingHint").textContent="Var beredd. Nappet kan komma när som helst.";
     if($("#fishCastBtn")){ $("#fishCastBtn").disabled=true; $("#fishCastBtn").textContent="Väntar på napp..."; }
     const wait=1500+Math.floor(Math.random()*2501);
@@ -8679,7 +8749,13 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   }
 
   function openFishing(item){
-    if(!item || item.type !== "miniJetty" || item.zone !== "southeast") return;
+    if(!item || (item.type!=="winterIceFishing" && !(item.type==="miniJetty" && item.zone==="southeast")))return;
+    iceFishing=item.type==="winterIceFishing";
+    $("#fishingModal").classList.toggle("ice-mode",iceFishing);
+    $("#fishingTitle").textContent=iceFishing?"Pimpla genom isen":"Fiska från bryggan";
+    $("#fishingModal .field-guide-kicker").textContent=iceFishing?"Vintersjön · Pimpelhålet":"Sjön · Bryggan";
+    $("#moveFishingJettyBtn").textContent=item.fromEast?"Tillbaka till Öster":iceFishing?"Flytta pimpelhålet":"Flytta bryggan";
+    $("#moveFishingJettyBtn").dataset.east=item.fromEast?"yes":"no";
     ensureFishingCooldownState();
     activeFishingJettyId=item.id;
     setFishingIdle();
@@ -8694,7 +8770,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       else MZ.svampstigen?.open?.(item.id);
       return;
     }
-    if(item?.type === "miniJetty" && item.zone === "southeast"){
+    if(item?.type==="winterIceFishing" || (item?.type === "miniJetty" && item.zone === "southeast")){
       openFishing(item);
       return;
     }
@@ -8923,7 +8999,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       $("#fieldGuideCount").textContent = `${discoveredCount} / ${entries.length}`;
       if(progressLabel) progressLabel.textContent = "fiskarter fångade";
       if(intro) intro.textContent = trophySelectionSlot===null
-        ? "Fiskar du fångar i sjön registreras i Fältguiden."
+        ? "Fiska från bryggan eller pimpla genom isen. Platserna har olika fiskarter."
         : `Välj vilken fångad fisk som ska visas på troféplats ${trophySelectionSlot+1}.`;
 
       const trophySlots=fishingTrophySlots();
@@ -8941,7 +9017,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
           card.innerHTML = `
             <div class="field-guide-icon" aria-hidden="true"><img src="${entry.sprite}" alt="" /></div>
             <div class="field-guide-entry-copy">
-              <div class="field-guide-kicker">Fångad fiskart</div>
+              <div class="field-guide-kicker">${entry.ice?"Pimpelhålet":"Bryggan"}</div>
               <h3>${entry.name}</h3>
               <p>${entry.guideText}</p>
               <div class="field-guide-meta"><div><span>🎣</span> <strong>Sällsynthet:</strong> <span class="field-guide-rarity">${entry.rarity}</span></div><div><span>📦</span> <strong>Fångster:</strong> ${catches}</div><div><span>🏆</span> <strong>Rekord:</strong> ${record > 0 ? formatFishingWeight(record) : "Nästa fångst sätter rekord"}</div></div>
@@ -8968,7 +9044,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
               <div class="field-guide-kicker">Inte fångad ännu</div>
               <h3>Okänd fiskart</h3>
               <p>${entry.hint || "Fiska vidare från bryggan i sjön och håll utkik efter ovanliga arter."}</p>
-              <div class="field-guide-attractor locked"><span>🎣</span> Ledtråd: ${entry.rarity.toLowerCase()} fisk från sjön</div>
+              <div class="field-guide-attractor locked"><span>🎣</span> Ledtråd: ${entry.rarity.toLowerCase()} fisk från ${entry.ice?"pimpelhålet":"bryggan"}</div>
             </div>
           `;
         }
@@ -9103,7 +9179,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       button.type = "button";
       button.style.left = `${displayZoneX(item.zone||"southwest",item.x)}%`;
       button.style.top = `${item.y}%`;
-      button.title = isEquipment(item.type)
+      button.title = item.type==="winterIceFishing" ? "Pimpla eller flytta pimpelhålet" : isEquipment(item.type)
         ? `Klicka för att välja ${equipmentMeta[item.type]?.name || "dekorationen"}`
         : visualType === "birch"
           ? "Klicka för att välja björken"
@@ -9607,7 +9683,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       void MZ.teacherMail?.refreshUnread?.(true);
     });
     $("#storageShedBtn").addEventListener("click", () => { updateShopUI(); MZ.openModal("storageModal"); });
-    $("#catalogBtn").addEventListener("click", () => { resetCatalogOrderFeedback(); updateShopUI(); MZ.openModal("catalogModal"); });
+    $("#catalogBtn").addEventListener("click", () => { resetCatalogOrderFeedback(); updateShopUI(); renderIceBook(); MZ.openModal("catalogModal"); });
 
     $$('[data-close]').forEach((button) => button.addEventListener("click", () => MZ.closeModal(button.dataset.close)));
     $$(".modal-backdrop").forEach((backdrop) => backdrop.addEventListener("click", (event) => {
@@ -9717,7 +9793,12 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     $("#fishingModal").addEventListener("click", (event) => {
       if(event.target === $("#fishingModal")){ clearFishingTimers(); fishingQuestion=null; activeFishingJettyId=null; }
     });
-    $("#moveFishingJettyBtn").addEventListener("click", () => {
+    $("#moveFishingJettyBtn").addEventListener("click", async event => {
+      if(event.currentTarget.dataset.east==="yes"){
+        closeFishing();
+        $("#goToOster").click();
+        return;
+      }
       const item=state.parkItems.find((candidate)=>candidate.id===activeFishingJettyId);
       closeFishing();
       if(item) beginMovingParkItem(item);
@@ -9777,6 +9858,19 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   }
 
   MZ.park = {
+    openEastFishing(studentId){
+      const url=new URL(location.href);
+      const id=url.searchParams.get("pimpla");
+      if(!id)return;
+      url.searchParams.delete("pimpla");
+      history.replaceState(null,"",url);
+      try{
+        const owner=JSON.parse(localStorage.getItem("matteparken-park-sync-owner-v1"));
+        const items=JSON.parse(localStorage.getItem(MZ.keys.eastParkItems));
+        const item=Array.isArray(items)&&items.find(i=>i.type==="winterIceFishing"&&String(i.id)===id);
+        if(item&&owner?.studentId===studentId)openFishing({...item,fromEast:true});
+      }catch(error){console.warn("Pimpelhålet kunde inte öppnas",error)}
+    },
     testPlace(type){ if(!["reeds","cattails","miniJetty","waterLily","shoreStones","fishingChair","fishingBucket","fishingCooler","firePit"].includes(type)) return; returnUnplacedItem(); exitPlacementMode(); enterPlacementMode(type,"test"); },
     placeDeliveredItem(type){
       if(!(isEquipment(type) || isNature(type))) return false;
@@ -12967,7 +13061,7 @@ async function readCloudState(){
  // Always recover Kottkampen prizes, even if the last contest is already closed.
  try{if(MZ.kottkampPrizeInbox?.sync)await MZ.kottkampPrizeInbox.sync();}
  catch(error){console.warn("Kottkampen: prisinkorgen kan hämtas igen från spelhyllan.",error);}
- render();MZ.homeworkQuiz?.render?.();return current;
+ render();MZ.homeworkQuiz?.render?.();MZ.park.openEastFishing(student.id);return current;
 }
 function activeStudent(){
  if(!current?.student)return null;

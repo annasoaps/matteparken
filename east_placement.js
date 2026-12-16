@@ -429,11 +429,18 @@
       if(item.id===movingId||!catalog[item.type]||!Number.isFinite(item.x)||!Number.isFinite(item.y))continue;
       const el=document.createElement("button");el.type="button";el.className="east-decoration";
       el.style.left=item.x+"%";el.style.top=item.y+"%";el.appendChild(visual(item.type,item.id));el.dataset.type=item.type;el.style.zIndex=String(Math.round(item.y*10));
-      el.title=catalog[item.type][0]+" · klicka för att flytta";
+      el.title=item.type==="winterIceFishing"?"Pimpla eller flytta pimpelhålet":catalog[item.type][0]+" · klicka för att flytta";
       el.setAttribute("aria-label",el.title);
       el.addEventListener("click",async e=>{
         e.stopPropagation();
         if(!editable||busy||selected)return;
+        if(item.type==="winterIceFishing"){
+          const dialog=document.getElementById("iceChoice");
+          dialog.querySelector("a").href="index.html?pimpla="+encodeURIComponent(item.id);
+          dialog.querySelector("#iceMove").onclick=()=>{dialog.close();beginPlacement(item.type,item);};
+          dialog.showModal();
+          return;
+        }
         beginPlacement(item.type,item,e);
       });
       layer.appendChild(el);
