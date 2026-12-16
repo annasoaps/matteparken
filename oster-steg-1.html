@@ -249,6 +249,89 @@
 #calendarRewardIcon img{width:min(136px,24vh)}
 .calendar-door small{position:absolute;bottom:0;right:0;background:#493122;color:white;border-radius:4px;padding:2px 4px;font:bold 12px system-ui}
 @media(prefers-reduced-motion:reduce){.calendar-door.opened .door-inside{animation:none}}
+</style><style>
+.fishing-modal{width:min(700px,96%);max-height:90%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:22px 24px 20px;background:#fbf5df;border-color:#536653}
+.fishing-title-row{display:flex;align-items:center;gap:13px;margin-bottom:12px}
+.fishing-title-row h2{margin:2px 42px 0 0;font-size:28px}
+.fishing-title-icon{width:52px;height:52px;display:grid;place-items:center;font-size:35px;line-height:1;border:3px solid #8b9b72;border-radius:15px;background:#fff7d8;box-shadow:0 4px 0 rgba(75,88,63,.18)}
+.fishing-water-card{position:relative;overflow:hidden;min-height:215px;border:4px solid #526f70;border-radius:18px;padding:132px 24px 22px;text-align:center;background:linear-gradient(180deg,#bce7e5 0 20%,#72b7c7 21% 58%,#428da4 59% 100%);box-shadow:inset 0 -15px 0 rgba(25,72,88,.10),0 5px 0 rgba(58,79,69,.14)}
+.fishing-water-card:before{content:"";position:absolute;left:-8%;right:-8%;top:46px;height:44px;background:repeating-linear-gradient(175deg,transparent 0 30px,rgba(255,255,255,.26) 31px 42px,transparent 43px 68px);opacity:.72;transform:rotate(-1deg)}
+.fishing-water-card:after{content:"";position:absolute;left:-5%;right:-5%;bottom:56px;height:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.42) 0 24px,transparent 24px 48px);opacity:.5}
+.fishing-scene-copy{position:relative;z-index:7;display:inline-block;max-width:500px;padding:10px 17px;border:2px solid rgba(63,91,85,.35);border-radius:12px;background:rgba(255,250,228,.90);box-shadow:0 3px 0 rgba(41,75,77,.12)}
+.fishing-scene-copy strong,.fishing-scene-copy .muted{display:block}
+.fishing-scene-copy strong{font-size:18px}
+.fishing-scene-copy .muted{margin-top:4px;color:#3b5a5f;font-size:13px;font-weight:800}
+.fishing-line{position:absolute;z-index:3;left:50%;top:-28px;width:2px;height:100px;background:rgba(232,239,225,.8);transform:translateX(24px) rotate(17deg);transform-origin:top}
+.fishing-bobber{position:absolute;z-index:5;left:54%;top:79px;width:25px;height:34px;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 0 rgba(35,69,76,.2))}
+.fishing-bobber:before{content:"";position:absolute;left:9px;top:-7px;width:6px;height:10px;border-radius:3px;background:#f3ede0;border:2px solid #5b6662}
+.fishing-bobber span{position:absolute;inset:3px 1px 1px;border:3px solid #5d6661;border-radius:50% 50% 54% 54%;background:linear-gradient(180deg,#d95843 0 48%,#fff5df 49% 100%)}
+.fishing-ripple{position:absolute;z-index:2;left:54%;top:96px;border:2px solid rgba(238,251,244,.55);border-radius:50%;transform:translate(-50%,-50%)}
+.ripple-one{width:76px;height:20px}.ripple-two{width:112px;height:31px;opacity:.45}
+.fishing-fish-shadow{position:absolute;z-index:2;left:40%;top:124px;font-size:42px;line-height:1;color:rgba(20,77,91,.29);transform:rotate(-8deg) scaleX(1.6);opacity:0}
+.fishing-reeds{position:absolute;z-index:3;bottom:-4px;width:70px;height:108px;opacity:.84;background:repeating-linear-gradient(78deg,transparent 0 10px,#557b50 11px 15px,transparent 16px 25px);transform-origin:bottom}
+.fishing-reeds:after{content:"";position:absolute;bottom:65px;left:11px;width:8px;height:24px;border-radius:70%;background:#70553c;box-shadow:21px -13px 0 #70553c,40px 5px 0 #70553c}
+.fishing-reeds-left{left:-8px}.fishing-reeds-right{right:-10px;transform:scaleX(-1)}
+.fishing-water-card.waiting .fishing-bobber{animation:fishingWait 2.3s ease-in-out infinite}
+.fishing-water-card.waiting .fishing-ripple{animation:fishingRipple 2.3s ease-out infinite}
+.fishing-water-card.waiting .ripple-two{animation-delay:.45s}
+.fishing-water-card.waiting .fishing-fish-shadow{animation:fishShadowPass 3.8s ease-in-out infinite}
+.fishing-water-card.bite{animation:fishingBiteFlash .18s ease-in-out 3}
+.fishing-water-card.bite .fishing-bobber{animation:bobberBite .24s ease-in-out 3}
+.fishing-water-card.bite .fishing-ripple{animation:biteRipple .55s ease-out 2}
+.fishing-water-card.bite .fishing-fish-shadow{opacity:.5;transform:rotate(8deg) scaleX(1.8)}
+
+.fishing-question{position:relative;margin-top:14px;padding:17px 18px 18px;border:4px solid #bd7b3c;border-radius:16px;background:linear-gradient(180deg,#fff9d9,#f8e7a7);text-align:center;box-shadow:0 5px 0 rgba(126,83,48,.17)}
+.fishing-bite{display:inline-flex;align-items:center;gap:8px;margin-top:-3px;font-size:28px;font-weight:1000;color:#9f432c;letter-spacing:.07em;text-shadow:0 2px 0 #fff0bd}
+.fishing-bite span{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#d85c3f;color:#fff;border:3px solid #803d2e;letter-spacing:0}
+.fishing-timer-row{display:flex;align-items:center;gap:10px;max-width:480px;margin:10px auto 0}
+.fishing-timer-row>strong{min-width:54px;text-align:right;font-size:15px}
+.fishing-timer{height:16px;flex:1;border:3px solid #7d694b;border-radius:99px;background:#ded1ac;overflow:hidden;box-shadow:inset 0 2px 0 rgba(83,64,44,.12)}
+.fishing-timer>div{height:100%;width:100%;background:linear-gradient(90deg,#77a965,#a7c968);transform-origin:left center;transition:width .05s linear}
+.fishing-challenge-label{margin-top:11px;font-size:12px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;color:#776347}
+.fishing-math{font-family:"Consolas","Courier New",monospace;font-size:clamp(42px,7vw,62px);font-weight:1000;margin:6px 0 10px;color:#27362f;text-shadow:0 2px 0 #fff8dc}
+.fishing-answer-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.fishing-answer{width:145px;font-size:31px;text-align:center;padding:8px 10px;border-width:4px;background:#fffef6}
+.fishing-answer-btn{min-width:118px;font-size:17px}
+.fishing-result{margin-top:14px;border:4px solid #8e9b72;border-radius:16px;background:#f8f2de;padding:15px;text-align:center;box-shadow:0 4px 0 rgba(68,83,61,.12)}
+.fishing-result.good{border-color:#6e9567;background:linear-gradient(180deg,#eff9e9,#dff0d5)}
+.fishing-result.bad{border-color:#ae7565;background:linear-gradient(180deg,#fff2e9,#f6ded4)}
+.fishing-result-kicker{font-size:12px;font-weight:1000;letter-spacing:.12em;color:#65715f;margin-bottom:2px}
+.fishing-catch-icon{font-size:42px;line-height:1;margin:2px 0 4px}
+.fishing-catch-sprite{display:block;width:min(230px,72%);height:105px;object-fit:contain;margin:2px auto 5px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(45,65,45,.12))}
+.fishing-result strong{display:block;font-size:23px}.fishing-result span{display:block;margin-top:3px;color:#59645d;font-weight:750}
+.fishing-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}
+.fishing-cast-btn{min-width:150px}
+.fishing-catches{display:flex;justify-content:center;align-items:center;gap:14px;margin:13px auto 0;padding:8px 12px;max-width:330px;border:2px dashed #a8ad91;border-radius:11px;background:#f6f0d9;color:#53635b;font-size:13px;font-weight:850}
+.fishing-catches strong{font-size:15px;color:#3d5146}
+@keyframes fishingWait{0%,100%{transform:translate(-50%,-50%) translateY(0) rotate(-2deg)}50%{transform:translate(-50%,-50%) translateY(3px) rotate(2deg)}}
+@keyframes fishingRipple{0%{transform:translate(-50%,-50%) scale(.65);opacity:.7}70%,100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+@keyframes fishShadowPass{0%,18%,100%{left:33%;opacity:0}35%{opacity:.26}68%{left:66%;opacity:.3}82%{opacity:0}}
+@keyframes fishingBiteFlash{0%,100%{filter:none}50%{filter:brightness(1.12) saturate(1.15)}}
+@keyframes bobberBite{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(14px) rotate(8deg)}}
+@keyframes biteRipple{0%{transform:translate(-50%,-50%) scale(.4);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+@media(max-width:520px){.fishing-modal{padding:18px 15px}.fishing-water-card{min-height:205px;padding-left:12px;padding-right:12px}.fishing-answer-row{flex-direction:column}.fishing-answer{width:190px}.fishing-actions{align-items:stretch;flex-direction:column}.fishing-catches{flex-direction:column;gap:2px}.fishing-title-row h2{font-size:24px}}
+
+.ice-mode .fishing-water-card{background:#dceffa url("assets/ice/lake.webp") center top/100% 160px no-repeat;border-color:#446581;padding:164px 6px 6px}
+.ice-mode .fishing-water-card:before,.ice-mode .fishing-water-card:after,.ice-mode .fishing-reeds{display:none}
+.ice-mode .fishing-scene-copy{background:#f9fdff;color:#193958;border-color:#adc9de;width:100%;padding:7px}
+.ice-mode .fishing-bobber,.ice-mode .fishing-ripple{left:50%}
+.ice-mode .fishing-line{transform:none;height:102px}
+.ice-mode .fishing-fish-shadow{top:86px;color:#001a32}
+.ice-mode .fishing-title-icon{background:#e2f6ff;border-color:#709bb5}
+.ice-mode .fishing-modal{background:#f2faff}
+@media(max-width:480px){.ice-mode .fishing-water-card{background-size:120% 160px}}
+
+#fishingModal{width:min(700px,96vw);max-width:96vw;max-height:94dvh;border:3px solid #41627b;border-radius:20px;padding:0;color:#15394a}
+#fishingModal::backdrop,#iceChoice::backdrop{background:#10233195}
+#fishingModal .fishing-modal{width:100%;max-height:none}
+#fishingModal .hidden{display:none!important}
+#fishingModal button,#iceChoice button{padding:10px 14px;border:2px solid #41627b;border-radius:12px;background:#e3eff7;color:#16344c;font-weight:bold;cursor:pointer}
+#fishingModal .primary{background:#165477;color:white}
+#fishingModal .close{position:absolute;right:10px;top:10px;font-size:20px}
+#fishingModal button:disabled{opacity:.55}
+#fishingModal .fishing-catches{max-width:100%;flex-wrap:wrap}
+#iceSave{text-align:center;font-weight:bold}
+#iceStart{margin:12px auto!important}
 </style></head>
 <body>
   <main class="game" aria-label="Matteparken Öster steg 1">
@@ -659,14 +742,60 @@
       fit();
     })();
   </script>
+<dialog id="fishingModal" class="ice-mode" aria-labelledby="fishingTitle"><section class="modal fishing-modal" role="dialog" aria-modal="true" aria-labelledby="fishingTitle">
+      <button aria-label="Stäng fisket" class="close" id="closeFishingModal" data-close="fishingModal">×</button>
+      <div class="fishing-title-row">
+        <span class="fishing-title-icon">🎣</span>
+        <div>
+          <div class="field-guide-kicker">Sjön · Bryggan</div>
+          <h2 id="fishingTitle">Fiska från bryggan</h2>
+        </div>
+      </div>
+
+      <div class="fishing-water-card" aria-live="polite">
+        <div class="fishing-reeds fishing-reeds-left" aria-hidden="true"></div>
+        <div class="fishing-reeds fishing-reeds-right" aria-hidden="true"></div>
+        <div class="fishing-line" aria-hidden="true"></div>
+        <div class="fishing-bobber" id="fishingBobber" aria-hidden="true"><span></span></div>
+        <div class="fishing-ripple ripple-one" aria-hidden="true"></div>
+        <div class="fishing-ripple ripple-two" aria-hidden="true"></div>
+        <div class="fishing-fish-shadow" aria-hidden="true">◆</div>
+        <div class="fishing-scene-copy">
+          <strong id="fishingStatus">Kasta ut linan och vänta på napp.</strong>
+          <div class="muted" id="fishingHint">När det nappar får du 5 sekunder på dig att svara.</div>
+        </div>
+      </div>
+
+      <div class="fishing-question hidden" id="fishingQuestionPanel">
+        <div class="fishing-bite"><span>!</span> NAPP!</div>
+        <div class="fishing-timer-row">
+          <strong id="fishingTimeText">5,0 s</strong>
+          <div class="fishing-timer" aria-label="Tid kvar"><div id="fishingTimerFill"></div></div>
+        </div>
+        <div class="fishing-challenge-label">Håll kvar fisken</div>
+        <div class="fishing-math" id="fishingMath">7 × 8 = ?</div>
+        <div class="fishing-answer-row">
+          <input id="fishingAnswer" class="answer fishing-answer" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Svar på multiplikationen" placeholder="?" />
+          <button class="primary fishing-answer-btn" id="fishingAnswerBtn">Dra upp!</button>
+        </div>
+      </div>
+
+      <div class="fishing-result hidden" id="fishingResult"></div>
+      <p id="iceSave" role="status"></p><div class="fishing-actions">
+        <button class="primary fishing-cast-btn" id="fishCastBtn">🎣 Kasta ut</button>
+        <button class="secondary" id="moveFishingJettyBtn">Flytta bryggan</button>
+      </div>
+      <div class="fishing-catches"><span>📒 Fiskesamlingen</span><strong>🐟 Fångade fiskar × <span id="fishingTotalCatchCount">0</span></strong><strong>🎣 Fiskestund <span id="fishingSessionCatchCount">0</span> / <span id="fishingSessionCatchLimit">15</span></strong></div>
+    </section>
+</dialog>
   <dialog id="iceChoice" aria-labelledby="iceTitle" style="border:3px solid #41627b;border-radius:20px;text-align:center;background:#edf8ff;color:#183852;max-width:90vw">
     <form method="dialog">
       <h2 id="iceTitle">Pimpelhålet</h2>
       <p>Träna multiplikation och upptäck tolv vinterfiskar.</p>
-      <a style="display:block;padding:13px;border-radius:12px;background:#165477;color:white;font-weight:bold;margin:12px" href="index.html">🎣 Börja pimpla</a>
+      <button id="iceStart" type="button" style="display:block;padding:13px;border-radius:12px;background:#165477;color:white;font-weight:bold;margin:12px">🎣 Börja pimpla</button><p role="status" id="iceError"></p>
       <button type="button" id="iceMove">Flytta</button> <button>Avbryt</button>
     </form>
   </dialog>
-  <script src="east_placement.js?v=20261216-ice"></script>
+  <script src="east_placement.js?v=20261216-ice2"></script>
 </body>
 </html>
