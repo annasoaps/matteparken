@@ -8,7 +8,9 @@
   const inventoryKey="mzLakeTest0376_mattezooInventory_v1", eastKey="matteparken-east-park-items-v1";
   const ownerKey="matteparken-park-sync-owner-v1";
   // Samma föremålsdefinitioner som startkartans förråd.
+  const winterFlowers=window.matteparkenWinterFlowers||[];
   const catalog={
+  ...Object.fromEntries(winterFlowers.map(f=>[f.type,[f.name,f.icon]])),
   "daisy": [
     "Prästkrage",
     "🌼"
@@ -316,7 +318,7 @@
     "🎃"
   ]
 };
-  const decorations=new Set(["flowerShrub","bench","lantern","birdbath","decorRock","insectHotel","birdhouse","flowerPot","birch","fallenLog","stump","mushroomCluster","pineconePile","sunRock","cairn","cragRock","trailMarker","shoreStones","driftwood","miniJetty","lakeSign","fishingChair","fishingBucket","fishingCooler","firePit","pumpkins","pumpkinLantern","leafBasket","autumnPot","appleBasket","hayBale","leafPile","boletes","parasolMushroom","halloweenBats","halloweenGhost","halloweenWeb","halloweenCauldron","halloweenTrailSign","halloweenSkeleton","halloweenGravestone","halloweenCandyBucket","halloweenWoodenGate","winterSnowman","winterSnowLantern","winterGiftStack","winterMiniTree","winterYuleGoat","winterGingerHouse","winterKickSled","winterLantern","winterStringLights","winterIceFishing","winterGarland","winterFireBasket"]);
+  const decorations=new Set(["flowerShrub","bench","lantern","birdbath","decorRock","insectHotel","birdhouse","flowerPot","birch","fallenLog","stump","mushroomCluster","pineconePile","sunRock","cairn","cragRock","trailMarker","shoreStones","driftwood","miniJetty","lakeSign","fishingChair","fishingBucket","fishingCooler","firePit","pumpkins","pumpkinLantern","leafBasket","autumnPot","appleBasket","hayBale","leafPile","boletes","parasolMushroom","halloweenBats","halloweenGhost","halloweenWeb","halloweenCauldron","halloweenTrailSign","halloweenSkeleton","halloweenGravestone","halloweenCandyBucket","halloweenWoodenGate","winterSnowman","winterSnowLantern","winterGiftStack","winterMiniTree","winterYuleGoat","winterGingerHouse","winterKickSled","winterLantern","winterStringLights","winterIceFishing","winterGarland","winterFireBasket",...winterFlowers.map(f=>f.type)]);
   const canPlace=type=>decorations.has(type);
   let student=null,record=null,stock={},placed=[],selected=null,movingId=null,busy=false,editable=false,loading=null;
   const action=document.getElementById("eastItemAction"), actionText=document.getElementById("eastItemActionText"), ghost=document.getElementById("eastPlacementGhost"), placement=document.getElementById("eastPlacementBanner");
@@ -399,6 +401,7 @@
   };
   // Bildreferenser hämtade från startkartans befintliga sprite-definitioner.
   const sprites={
+    ...Object.fromEntries(winterFlowers.map(f=>[f.type,[f.sprite]])),
     winterSnowLantern:["assets/christmas/advent/winterSnowLantern.png"],
     winterSnowman:["assets/christmas/advent/winterSnowman.png"],
     winterLantern:["assets/christmas/advent/winterLantern.png"],
