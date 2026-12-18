@@ -4165,7 +4165,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   state.parkItems = state.parkItems.filter((item) => item?.type !== "parkSign");
   if(state.inventory && typeof state.inventory === "object") delete state.inventory.parkSign;
   if(!state.inventory || typeof state.inventory !== "object" || Array.isArray(state.inventory)) state.inventory = {};
-  ["flowerShrub","bench","lantern","birdbath","decorRock","insectHotel","birdhouse","flowerPot","birch","fallenLog","stump","mushroomCluster","pineconePile","sunRock","cairn","cragRock","trailMarker","shoreStones","driftwood","miniJetty","lakeSign","fishingChair","fishingBucket","fishingCooler","firePit","pumpkins","pumpkinLantern","leafBasket","autumnPot","appleBasket","hayBale","leafPile","boletes","parasolMushroom","halloweenBats","halloweenGhost","halloweenWeb","halloweenCauldron","halloweenTrailSign","halloweenSkeleton","halloweenGravestone","halloweenCandyBucket","halloweenWoodenGate","winterSnowman","winterSnowLantern","winterGiftStack","winterMiniTree","winterKickSled","winterLantern","winterStringLights","winterIceFishing","winterGarland","winterFireBasket"].forEach((type) => {
+  ["flowerShrub","bench","lantern","birdbath","decorRock","insectHotel","birdhouse","flowerPot","birch","fallenLog","stump","mushroomCluster","pineconePile","sunRock","cairn","cragRock","trailMarker","shoreStones","driftwood","miniJetty","lakeSign","fishingChair","fishingBucket","fishingCooler","firePit","pumpkins","pumpkinLantern","leafBasket","autumnPot","appleBasket","hayBale","leafPile","boletes","parasolMushroom","halloweenBats","halloweenGhost","halloweenWeb","halloweenCauldron","halloweenTrailSign","halloweenSkeleton","halloweenGravestone","halloweenCandyBucket","halloweenWoodenGate","winterSnowman","winterSnowLantern","winterGiftStack","winterMiniTree","winterYuleGoat","winterGingerHouse","winterKickSled","winterLantern","winterStringLights","winterIceFishing","winterGarland","winterFireBasket"].forEach((type) => {
     state.inventory[type] = Math.max(0, Number(state.inventory[type]) || 0);
   });
 
@@ -4973,6 +4973,8 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     {type:"winterSnowman",name:"Snögubbe",icon:"⛄",kind:"equipment",source:"seasonal",season:"christmas",habitat:"any",decorative:true},
     {type:"winterSnowLantern",name:"Snölykta",icon:"🕯️",kind:"equipment",source:"seasonal",season:"christmas",habitat:"any",decorative:true},
     {type:"winterGiftStack",name:"Julklappar",icon:"🎁",kind:"equipment",source:"seasonal",season:"christmas",habitat:"any",decorative:true},
+    {type:"winterYuleGoat",name:"Julbock",icon:"🐐",kind:"equipment",source:"kottkamp",habitat:"any",decorative:true},
+    {type:"winterGingerHouse",name:"Pepparkakshus",icon:"🏠",kind:"equipment",source:"kottkamp",habitat:"any",decorative:true},
     {type:"winterMiniTree",name:"Dekorerad liten gran",icon:"🎄",kind:"equipment",source:"seasonal",season:"christmas",habitat:"any",decorative:true},
     {type:"winterKickSled",name:"Spark",icon:"🛷",kind:"equipment",source:"seasonal",season:"christmas",habitat:"any",decorative:true},
     {type:"winterLantern",name:"Vinterlykta",icon:"🏮",kind:"equipment",source:"seasonal",season:"christmas",habitat:"any",decorative:true},
@@ -5151,8 +5153,8 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     if(!id||!studentId||!["seedPack","decorBox","blindBag","decoration"].includes(type))
       return {ok:false,reason:"invalid_reward"};
     const item=type==="decoration"?findItem(String(prize?.item||"")):null;
-    // Only established ordinary decoration-box items are eligible for a rare direct prize.
-    if(type==="decoration"&&(item?.source!=="decorBox"||item?.kind!=="equipment"))
+    // Kottkampen har även egna vinster utanför dekorationslådorna.
+    if(type==="decoration"&&(!["decorBox","kottkamp"].includes(item?.source)||item?.kind!=="equipment"))
       return {ok:false,reason:"invalid_decoration"};
     const key=String(studentId)+":"+id;
     const receipts=state.rewards.kottkampReceipts||{};
@@ -6888,7 +6890,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     fern:"ormbunke", blueberryBush:"blåbärsris", woodAnemone:"vitsippa", hepatica:"blåsippa", orchid:"skogsorkidé", spruce:"gran", pine:"tall", oak:"ek", heather:"ljung", rockThyme:"backtimjan", mountainShrub:"bergsbuske", reeds:"vass", cattails:"kaveldun", waterLily:"näckros", shoreGrass:"strandgräs"
   }[seed] || "växt");
 
-  const equipmentTypes = ["mushroomBasket","flowerShrub","bench","lantern","birdbath","decorRock","insectHotel","birdhouse","flowerPot","birch","fallenLog","stump","mushroomCluster","pineconePile","sunRock","cairn","cragRock","trailMarker","shoreStones","driftwood","miniJetty","lakeSign","fishingChair","fishingBucket","fishingCooler","firePit","pumpkins","pumpkinLantern","leafBasket","autumnPot","appleBasket","hayBale","leafPile","boletes","parasolMushroom","halloweenBats","halloweenGhost","halloweenWeb","halloweenCauldron","halloweenTrailSign","halloweenSkeleton","halloweenGravestone","halloweenCandyBucket","halloweenWoodenGate","winterSnowman","winterSnowLantern","winterGiftStack","winterMiniTree","winterKickSled","winterLantern","winterStringLights","winterIceFishing","winterGarland","winterFireBasket"];
+  const equipmentTypes = ["mushroomBasket","flowerShrub","bench","lantern","birdbath","decorRock","insectHotel","birdhouse","flowerPot","birch","fallenLog","stump","mushroomCluster","pineconePile","sunRock","cairn","cragRock","trailMarker","shoreStones","driftwood","miniJetty","lakeSign","fishingChair","fishingBucket","fishingCooler","firePit","pumpkins","pumpkinLantern","leafBasket","autumnPot","appleBasket","hayBale","leafPile","boletes","parasolMushroom","halloweenBats","halloweenGhost","halloweenWeb","halloweenCauldron","halloweenTrailSign","halloweenSkeleton","halloweenGravestone","halloweenCandyBucket","halloweenWoodenGate","winterSnowman","winterSnowLantern","winterGiftStack","winterMiniTree","winterYuleGoat","winterGingerHouse","winterKickSled","winterLantern","winterStringLights","winterIceFishing","winterGarland","winterFireBasket"];
   const natureTypes = ["daisy","tulip","lavender","sunflower","poppy","cornflower","marigold","fern","blueberryBush","woodAnemone","hepatica","orchid","spruce","pine","oak","heather","rockThyme","mountainShrub","reeds","cattails","waterLily","shoreGrass"];
   const isEquipment = (type) => equipmentTypes.includes(type);
   const isNature = (type) => natureTypes.includes(type);
@@ -6937,7 +6939,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     halloweenGravestone:{name:"Gravsten", icon:"🪦"},
     halloweenCandyBucket:{name:"Godishink", icon:"🍬"},
     halloweenWoodenGate:{name:"Happy Halloween-port", icon:"🎃"},
-    winterSnowman:{name:"Snögubbe",icon:"⛄"},winterSnowLantern:{name:"Snölykta",icon:"🕯️"},winterGiftStack:{name:"Julklappar",icon:"🎁"},winterMiniTree:{name:"Dekorerad liten gran",icon:"🎄"},winterKickSled:{name:"Spark",icon:"🛷"},winterLantern:{name:"Vinterlykta",icon:"🏮"},winterStringLights:{name:"Ljusslinga mellan stolpar",icon:"✨"},winterIceFishing:{name:"Isborr och pimpelhål",icon:"🎣"},winterGarland:{name:"Julgirlang med rosetter",icon:"🎀"},winterFireBasket:{name:"Liten eldkorg",icon:"🔥"}
+    winterSnowman:{name:"Snögubbe",icon:"⛄"},winterSnowLantern:{name:"Snölykta",icon:"🕯️"},winterGiftStack:{name:"Julklappar",icon:"🎁"},winterYuleGoat:{name:"Julbock",icon:"🐐"},winterGingerHouse:{name:"Pepparkakshus",icon:"🏠"},winterMiniTree:{name:"Dekorerad liten gran",icon:"🎄"},winterKickSled:{name:"Spark",icon:"🛷"},winterLantern:{name:"Vinterlykta",icon:"🏮"},winterStringLights:{name:"Ljusslinga mellan stolpar",icon:"✨"},winterIceFishing:{name:"Isborr och pimpelhål",icon:"🎣"},winterGarland:{name:"Julgirlang med rosetter",icon:"🎀"},winterFireBasket:{name:"Liten eldkorg",icon:"🔥"}
   };
 
   const itemSprites = {
@@ -6950,6 +6952,8 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     winterGarland:"assets/christmas/advent/winterGarland.png",
     winterIceFishing:"assets/christmas/advent/winterIceFishing.png",
     winterFireBasket:"assets/christmas/advent/winterFireBasket.png",
+    winterYuleGoat:"assets/christmas/julbock.png",
+    winterGingerHouse:"assets/christmas/pepparkakshus.png",
     winterMiniTree:"assets/christmas/advent/winterMiniTree.png",
 
     // Skogsdungen: pixel-art för fem planterbara skogsväxter.
