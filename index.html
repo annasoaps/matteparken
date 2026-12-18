@@ -6842,9 +6842,12 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     return fact;
   }
 
+  const fishingBreakEnds = Date.parse("2027-01-11T00:00:00+01:00");
+  function holidayFishing(){ return Date.now() < fishingBreakEnds; }
+
   function ensureFishingCooldownState(){
     const cooldownUntil=Math.max(0, Number(state.fishing?.cooldownUntil) || 0);
-    if(cooldownUntil > 0 && Date.now() >= cooldownUntil){
+    if((cooldownUntil > 0 && Date.now() >= cooldownUntil) || (holidayFishing() && (cooldownUntil || state.fishing?.cycleCatches))){
       state.fishing.cooldownUntil = 0;
       state.fishing.cycleCatches = 0;
       storage.saveFishing();
@@ -8587,6 +8590,8 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   function updateFishingCatchUI(){
     ensureFishingCooldownState();
     if($("#fishingTotalCatchCount")) $("#fishingTotalCatchCount").textContent = String(state.fishing?.totalCatches || 0);
+    const sessionLabel = $("#fishingSessionCatchCount")?.closest("strong");
+    if(sessionLabel) sessionLabel.style.display = holidayFishing() ? "none" : "";
     if($("#fishingSessionCatchCount")) $("#fishingSessionCatchCount").textContent = String(fishingSessionCatches());
     if($("#fishingSessionCatchLimit")) $("#fishingSessionCatchLimit").textContent = String(fishingSessionLimit);
   }
@@ -8641,7 +8646,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
       if(!state.fishing.records || typeof state.fishing.records!=="object") state.fishing.records={};
       if(newRecord) state.fishing.records[fish.id]=caughtWeight;
       state.fishing.totalCatches = Math.max(0, Number(state.fishing.totalCatches) || 0) + 1;
-      state.fishing.cycleCatches = fishingSessionCatches() + 1;
+      state.fishing.cycleCatches = holidayFishing() ? 0 : fishingSessionCatches() + 1;
       if(state.fishing.cycleCatches >= fishingSessionLimit){
         startFishingCooldown();
       }else{
