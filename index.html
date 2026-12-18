@@ -3136,7 +3136,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
         <section class="office-drawer hidden" id="gameShelfDrawer">
           <div class="office-drawer-head"><div><span class="shelf-eyebrow">PARKKONTORET · SPEL</span><h2>Spelhyllan</h2><p class="muted">Välj ett spel och börja spela.</p></div><button class="secondary" id="closeGameShelfDrawer">Till kontoret ↑</button></div>
           <div class="game-shelf">
-            <button class="game-card" id="openMultiplication"><span class="shelf-cover" aria-hidden="true"><span class="shelf-volume">01</span><span class="shelf-symbol">×</span><span class="shelf-cover-rule"></span></span><strong>Multiplikation</strong><span class="shelf-description">Tabellerna 1–10 och rekordtider. Ett helt tabellvarv ger 10 kottar.</span><span class="shelf-play" aria-hidden="true">Spela <span>↗</span></span></button>
+            <button class="game-card" id="openMultiplication"><span class="shelf-cover" aria-hidden="true"><span class="shelf-volume">01</span><span class="shelf-symbol">×</span><span class="shelf-cover-rule"></span></span><strong>Multiplikation</strong><span class="shelf-description">Tabellerna 1–10 och rekordtider. Välj 10 kottar eller 1 kotte per helt varv.</span><span class="shelf-play" aria-hidden="true">Spela <span>↗</span></span></button>
             <button class="game-card" id="openEquations"><span class="shelf-cover" aria-hidden="true"><span class="shelf-volume">02</span><span class="shelf-symbol">x = ?</span><span class="shelf-cover-rule"></span></span><strong>Ekvationer</strong><span class="shelf-description">Lös ekvationer steg för steg. Tre slumpade ekvationer ger nästa kottbelöning.</span><span class="shelf-play" aria-hidden="true">Spela <span>↗</span></span></button>
             <button class="game-card" id="openPow10"><span class="shelf-cover" aria-hidden="true"><span class="shelf-volume">03</span><span class="shelf-symbol">10ⁿ</span><span class="shelf-cover-rule"></span></span><strong>× och ÷ med 10, 100, 1000</strong><span class="shelf-description">Flytta decimalen åt rätt håll. Tio rätt ger 10 kottar.</span><span class="shelf-play" aria-hidden="true">Spela <span>↗</span></span></button>
             <button class="game-card" id="openFractionDecimal"><span class="shelf-cover" aria-hidden="true"><span class="shelf-volume">04</span><span class="shelf-symbol">½ ↔ 0,5</span><span class="shelf-cover-rule"></span></span><strong>Bråk ↔ Decimal</strong><span class="shelf-description">Para ihop bråk och decimaltal. Ett färdigt bräde ger 10 kottar.</span><span class="shelf-play" aria-hidden="true">Spela <span>↗</span></span></button>
@@ -3700,7 +3700,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
           <div>
             <button class="secondary" id="backToShelf">← Till parkkontoret</button>
             <h2 style="margin-top:16px">✖️ Multiplikationstränaren</h2>
-            <div class="muted">Ett helt tabellvarv ger 10 kottar.</div>
+            <div class="muted">Välj 10 kottar eller 1 kotte per helt varv.</div>
           </div>
           <div class="pill">🌰 <span id="trainerNp">…</span> kottar</div>
         </div>
@@ -3721,7 +3721,8 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
         <div class="trainer-panel">
           <strong>Välj tabell</strong>
           <div class="table-buttons" id="tableButtons"></div>
-          <button class="primary" id="startBtn" disabled>Starta valt varv</button>
+          <button class="primary" id="startBtn" disabled>Starta för 10 kottar</button>
+          <button class="secondary" id="singleConeBtn" disabled>Starta för 1 kotte</button>
           <div class="feedback bad hidden" id="tableCooldownNotice" role="status" aria-live="polite" style="margin-top:10px;text-align:left"></div>
 
           <div class="top-reward-zone">
@@ -3739,7 +3740,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
                 <button class="primary" id="againBtn">Kör samma tabell igen</button>
               </div>
               <div class="muted" style="margin-top:8px">
-                Varje färdig tabellomgång ger 10 kottar. Du kan byta tabell med knapparna ovan.
+                Vill du jämna ut ett udda antal kottar? Välj ”Starta för 1 kotte”.
               </div>
             </div>
           </div>
@@ -4514,8 +4515,9 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
         if(!config.tables.includes(table)) throw new RangeError("Okänd multiplikationstabell.");
         state.rewardProgress[String(table)] = 0;
         storage.saveRewardProgress();
-        storage.addNaturePoints(config.multiplicationRewardNP);
-        return {progress:0,rewarded:true,rewardNP:config.multiplicationRewardNP,progressionRound:true};
+        const rewardNP = activity.singleCone === true ? 1 : config.multiplicationRewardNP;
+        storage.addNaturePoints(rewardNP);
+        return {progress:0,rewarded:true,rewardNP,progressionRound:true};
       }
 
       if(activity.gameId === "equations" && activity.type === "solved-random-equation"){
@@ -10001,19 +10003,21 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
   }
 
+  let singleCone = false;
+  const roundRewardLabel = () => singleCone ? "1 kotte" : "10 kottar";
   function refreshEasyTableCooldownUI(){
     const table=state.selectedTable;
     const info=isEasyTable(table) ? easyTableStatus(table) : null;
     const notice=$("#tableCooldownNotice");
     const label=$("#rewardProgressText");
     if(!label || !notice) return;
-    if(!info){ label.textContent="10 kottar / varv"; notice.classList.add("hidden"); return; }
+    if(!info){ label.textContent=roundRewardLabel()+" / varv"; notice.classList.add("hidden"); return; }
     if(info.remainingMs > 0){
       const left=formatEasyTableCooldown(info.remainingMs);
       label.textContent=`Paus ${left} kvar`;
       if(!notice.classList.contains("hidden")) notice.textContent=`Du kan nog ${table}:ans tabell nu 😉 Vänta lite tills du kör igen. ⏳ ${left} kvar.`;
     } else {
-      label.textContent=`10 kottar / varv · ${info.rounds} av 3 före paus`;
+      label.textContent=`${roundRewardLabel()} / varv · ${info.rounds} av 3 före paus`;
       notice.classList.add("hidden");
     }
   }
@@ -10048,6 +10052,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   }
 
   function renderTableButtons(){
+    $("#singleConeBtn").disabled = !state.selectedTable;
     const container = $("#tableButtons");
     container.innerHTML = "";
     config.tables.forEach((table) => {
@@ -10092,7 +10097,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     $("#bestForSelected").textContent = MZ.formatMs(getBestForTable(state.selectedTable));
     $("#rewardProgressFill").style.width = "100%";
     refreshEasyTableCooldownUI();
-    $("#againBtn").textContent = `Kör ${state.selectedTable}:ans tabell igen`;
+    $("#againBtn").textContent = `Kör ${state.selectedTable}:ans tabell igen för ${roundRewardLabel()}`;
     MZ.park.renderDailyMission();
   }
 
@@ -10112,6 +10117,8 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 
   function resetRoundUI(hideGameBox){
     stopTimer();
+    singleCone = false;
+    refreshEasyTableCooldownUI();
     startMs = null;
     roundFinished = false;
     tasks = [];
@@ -10126,10 +10133,12 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     if(hideGameBox) $("#gameBox").classList.add("hidden");
   }
 
-  function startRound(){
+  function startRound(forOneCone = false){
     if(!state.selectedTable) return;
     if(showEasyTableCooldownIfNeeded(state.selectedTable)) return;
     $("#tableCooldownNotice").classList.add("hidden");
+    singleCone = forOneCone === true;
+    refreshEasyTableCooldownUI();
     tasks = buildTasks(state.selectedTable);
     roundFinished = false;
     $("#gameBox").classList.remove("hidden");
@@ -10163,6 +10172,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     const result = MZ.math.completeActivity({
       gameId:"multiplication",
       type:"table-round",
+      singleCone,
       table:state.selectedTable,
       elapsedMs:elapsed
     });
@@ -10172,11 +10182,11 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     updateSelectedTableUI();
 
     const timeText = elapsed === null ? "—" : MZ.formatMs(elapsed);
-    const message = (newRecord ? `🏆 Nytt rekord: ${timeText}! ` : `🎉 Varvet är klart på ${timeText}. `) + `Du fick ${result.rewardNP} kottar!`;
+    const message = (newRecord ? `🏆 Nytt rekord: ${timeText}! ` : `🎉 Varvet är klart på ${timeText}. `) + `Du fick ${result.rewardNP} ${result.rewardNP === 1 ? "kotte" : "kottar"}!`;
 
     $("#feedback").textContent = message;
     $("#feedback").className = "feedback good";
-    $("#roundCompleteText").textContent = `Hela ${state.selectedTable}:ans tabell är klar. Du fick ${result.rewardNP} kottar!`;
+    $("#roundCompleteText").textContent = `Hela ${state.selectedTable}:ans tabell är klar. Du fick ${result.rewardNP} ${result.rewardNP === 1 ? "kotte" : "kottar"}!`;
     $("#answer").disabled = true;
     $("#okBtn").disabled = true;
     $("#afterRow").classList.add("open");
@@ -10184,7 +10194,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
 
     if(result.rewarded){
       $("#parkFlower").classList.add("bloomed");
-      $("#status").textContent = `🌰 Hela ${state.selectedTable}:ans tabell är klar. Du fick ${result.rewardNP} kottar.`;
+      $("#status").textContent = `🌰 Hela ${state.selectedTable}:ans tabell är klar. Du fick ${result.rewardNP} ${result.rewardNP === 1 ? "kotte" : "kottar"}.`;
     }
   }
 
@@ -10341,7 +10351,8 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
     });
 
     $("#startBtn").addEventListener("click", startRound);
-    $("#againBtn").addEventListener("click", startRound);
+    $("#singleConeBtn").addEventListener("click", () => startRound(true));
+    $("#againBtn").addEventListener("click", () => startRound(singleCone));
     $("#okBtn").addEventListener("click", checkAnswer);
     $("#answer").addEventListener("keydown", (event) => { if(event.key === "Enter") checkAnswer(); });
   }
@@ -10349,7 +10360,7 @@ body.awaiting-welcome .park>*:not(#boardBtn){pointer-events:none!important}body.
   MZ.math.registerGame({
     id:"multiplication",
     title:"Multiplikation",
-    description:"Tabellerna 1–10 och rekordtider. Ett helt tabellvarv ger 10 kottar."
+    description:"Tabellerna 1–10 och rekordtider. Välj 10 kottar eller 1 kotte per helt varv."
   });
 
   MZ.games = MZ.games || {};
